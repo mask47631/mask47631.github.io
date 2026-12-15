@@ -5,6 +5,7 @@ import ApiClient from './pages/ApiClient';
 import AppIcons from './pages/AppIcons';
 import FileTransfer from './pages/FileTransfer';
 import Home from './pages/Home';
+import IpCheck from './pages/IpCheck';
 import MailTest from './pages/MailTest';
 import NotFound from './pages/NotFound';
 import Timestamp from './pages/Timestamp';
@@ -25,6 +26,7 @@ export default function App() {
       <Route path="tweet-media" element={<TweetMedia />} />
       <Route path="p2p" element={<FileTransfer />} />
       <Route path="timestamp" element={<Timestamp />} />
+      <Route path="ip" element={<IpCheck />} />
       <Route path="api" element={<ApiClient />} />
       <Route
         path="shell"

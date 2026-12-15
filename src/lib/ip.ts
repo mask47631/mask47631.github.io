@@ -1,0 +1,233 @@
+// 出口 IP 由外部服务返回，这里只负责请求、解析和汇总。
+// 列表里的接口都允许浏览器跨域访问，页面部署在静态托管上也能直接请求。
+
+export type IpInfo = {
+  ip: string;
+  /** 服务顺带返回的归属地、运营商等信息，没有则为空 */
+  detail: string;
+};
+
+export type IpService = {
+  id: string;
+  /** 请求地址 */
+  url: string;
+  /** 展示用的主机名 */
+  host: string;
+  parse: (body: string) => IpInfo;
+};
+
+export type IpResult = IpInfo & {
+  id: string;
+  host: string;
+  state: 'pending' | 'ok' | 'error';
+  /** 耗时，毫秒 */
+  elapsed: number;
+  error: string;
+};
+
+export type IpGroup = {
+  ip: string;
+  version: 4 | 6;
+  /** 返回这个 IP 的服务主机名 */
+  hosts: string[];
+};
+
+const TIMEOUT = 8000;
+
+const IPV4_EXACT = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+const IPV4_SEARCH = /\b(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}\b/;
+
+function text(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+}
+
+function join(...parts: unknown[]): string {
+  return parts.map(text).filter(Boolean).join(' ');
+}
+
+function describe(place: string, network: string): string {
+  return [place, network].filter(Boolean).join(' · ');
+}
+
+/** 校验 IP 并统一写法：IPv4 原样返回，IPv6 交给浏览器的地址解析器压成最简形式，方便比较是否相同 */
+function normalizeIp(value: string): string | null {
+  const ip = value.trim();
+  if (IPV4_EXACT.test(ip)) return ip;
+  if (!ip.includes(':')) return null;
+  try {
+    return new URL(`http://[${ip}]/`).hostname.slice(1, -1);
+  } catch {
+    return null;
+  }
+}
+
+/** 从纯文本响应里找出 IP：有的服务只返回 IP，有的把它夹在文字或 ip= 字段里 */
+function findIp(body: string): string {
+  const whole = normalizeIp(body);
+  if (whole) return whole;
+
+  const v4 = IPV4_SEARCH.exec(body);
+  if (v4) return v4[0];
+
+  for (const token of body.split(/\s+/)) {
+    if (!token.includes(':')) continue;
+    const ip = normalizeIp(token.replace(/^[^0-9a-f:]+/i, '').replace(/[^0-9a-f:]+$/i, ''));
+    if (ip) return ip;
+  }
+  return '';
+}
+
+function ipOf(value: unknown): string {
+  const ip = normalizeIp(text(value));
+  if (!ip) throw new Error('返回内容里没有 IP');
+  return ip;
+}
+
+function json(body: string): Record<string, unknown> {
+  let data: unknown;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    throw new Error('返回的数据无法解析');
+  }
+  if (!data || typeof data !== 'object') throw new Error('返回的数据无法解析');
+  return data as Record<string, unknown>;
+}
+
+/** 取 label 之后的文字，压缩空白 */
+function after(body: string, label: string): string {
+  const index = body.indexOf(label);
+  return index < 0 ? '' : body.slice(index + label.length).replace(/\s+/g, ' ').trim();
+}
+
+/** Cloudflare trace 的响应是每行一个 key=value */
+function traceFields(body: string): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const line of body.split('\n')) {
+    const index = line.indexOf('=');
+    if (index > 0) fields[line.slice(0, index).trim()] = line.slice(index + 1).trim();
+  }
+  return fields;
+}
+
+function plain(body: string): IpInfo {
+  return { ip: ipOf(findIp(body)), detail: '' };
+}
+
+function service(id: string, url: string, parse: (body: string) => IpInfo): IpService {
+  return { id, url, host: new URL(url).host, parse };
+}
+
+export const IP_SERVICES: IpService[] = [
+  service('ipify', 'https://api.ipify.org?format=json', (body) => {
+    const data = json(body);
+    return { ip: ipOf(data.ip), detail: '' };
+  }),
+  service('ipinfo', 'https://ipinfo.io/json', (body) => {
+    const data = json(body);
+    return {
+      ip: ipOf(data.ip),
+      detail: describe(join(data.country, data.region, data.city), text(data.org))
+    };
+  }),
+  service('ipwhois', 'https://ipwho.is/', (body) => {
+    const data = json(body);
+    if (data.success === false) throw new Error(text(data.message) || '服务返回错误');
+    const connection = record(data.connection);
+    const asn = text(connection.asn);
+    return {
+      ip: ipOf(data.ip),
+      detail: describe(
+        join(data.country, data.region, data.city),
+        join(asn ? `AS${asn}` : '', connection.org)
+      )
+    };
+  }),
+  service('geojs', 'https://get.geojs.io/v1/ip/geo.json', (body) => {
+    const data = json(body);
+    return {
+      ip: ipOf(data.ip),
+      detail: describe(join(data.country, data.region, data.city), text(data.organization))
+    };
+  }),
+  service('cloudflare', 'https://www.cloudflare.com/cdn-cgi/trace', (body) => {
+    const fields = traceFields(body);
+    return {
+      ip: ipOf(fields.ip),
+      detail: describe(text(fields.loc), fields.colo ? `节点 ${fields.colo}` : '')
+    };
+  }),
+  service('icanhazip', 'https://icanhazip.com', plain),
+  service('aws', 'https://checkip.amazonaws.com', plain),
+  service('seeip', 'https://api.seeip.org/jsonip', (body) => {
+    const data = json(body);
+    return { ip: ipOf(data.ip), detail: '' };
+  }),
+  service('identme', 'https://ident.me', plain),
+  service('ipsb', 'https://api.ip.sb/ip', plain),
+  service('dbip', 'https://api.db-ip.com/v2/free/self', (body) => {
+    const data = json(body);
+    return { ip: ipOf(data.ipAddress), detail: join(data.countryName, data.stateProv, data.city) };
+  }),
+  service('ipip', 'https://myip.ipip.net', (body) => ({
+    ip: ipOf(findIp(body)),
+    detail: after(body, '来自于：')
+  }))
+];
+
+class HttpError extends Error {}
+
+/** 向单个服务查询出口 IP；超时或出错时抛出带中文说明的异常 */
+export async function detect(
+  target: IpService,
+  signal: AbortSignal
+): Promise<IpInfo & { elapsed: number }> {
+  const started = performance.now();
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), TIMEOUT);
+  const cancel = () => controller.abort();
+  signal.addEventListener('abort', cancel);
+
+  let body: string;
+  try {
+    const response = await fetch(target.url, { signal: controller.signal, cache: 'no-store' });
+    if (!response.ok) {
+      const message =
+        response.status === 429 ? '请求太频繁，请稍后再试' : `请求失败（错误码 ${response.status}）`;
+      throw new HttpError(message);
+    }
+    body = await response.text();
+  } catch (cause) {
+    if (cause instanceof HttpError) throw cause;
+    if (signal.aborted) throw new Error('检测已取消');
+    if (controller.signal.aborted) throw new Error('请求超时');
+    throw new Error('无法连接，可能是网络不通或被浏览器拦截');
+  } finally {
+    window.clearTimeout(timer);
+    signal.removeEventListener('abort', cancel);
+  }
+
+  return { ...target.parse(body), elapsed: Math.round(performance.now() - started) };
+}
+
+/** 按 IP 归并成功的结果，返回数最多的排在最前面 */
+export function groupByIp(results: IpResult[]): IpGroup[] {
+  const groups = new Map<string, IpGroup>();
+  for (const result of results) {
+    if (result.state !== 'ok') continue;
+    const group = groups.get(result.ip);
+    if (group) {
+      group.hosts.push(result.host);
+    } else {
+      const version = result.ip.includes(':') ? 6 : 4;
+      groups.set(result.ip, { ip: result.ip, version, hosts: [result.host] });
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.hosts.length - a.hosts.length);
+}

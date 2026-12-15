@@ -1,0 +1,165 @@
+import { useEffect, useRef, useState } from 'react';
+import Layout from '../components/Layout';
+import { usePageTitle } from '../hooks/usePageTitle';
+import { copyText } from '../lib/clipboard';
+import { detect, groupByIp, IP_SERVICES, type IpResult } from '../lib/ip';
+
+type CopyState = '' | 'ok' | 'error';
+
+function emptyResults(): IpResult[] {
+  return IP_SERVICES.map((service) => ({
+    id: service.id,
+    host: service.host,
+    state: 'pending',
+    ip: '',
+    detail: '',
+    elapsed: 0,
+    error: ''
+  }));
+}
+
+export default function IpCheck() {
+  usePageTitle('IP 检测');
+
+  const [results, setResults] = useState<IpResult[]>(emptyResults);
+  const [running, setRunning] = useState(false);
+  const [copyState, setCopyState] = useState<CopyState>('');
+  // 重新检测或离开页面时，中断上一轮还没返回的请求
+  const controller = useRef<AbortController | null>(null);
+
+  async function run() {
+    controller.current?.abort();
+    const current = new AbortController();
+    controller.current = current;
+    setRunning(true);
+    setCopyState('');
+    setResults(emptyResults());
+
+    await Promise.all(
+      IP_SERVICES.map(async (service) => {
+        const patch = await detect(service, current.signal).then(
+          (info) => ({ ...info, state: 'ok' as const, error: '' }),
+          (cause: unknown) => ({
+            ip: '',
+            detail: '',
+            elapsed: 0,
+            state: 'error' as const,
+            error: cause instanceof Error ? cause.message : '检测失败'
+          })
+        );
+        if (current.signal.aborted) return;
+        setResults((previous) =>
+          previous.map((item) => (item.id === service.id ? { ...item, ...patch } : item))
+        );
+      })
+    );
+    if (!current.signal.aborted) setRunning(false);
+  }
+
+  useEffect(() => {
+    void run();
+    return () => controller.current?.abort();
+  }, []);
+
+  async function copy(ip: string) {
+    let ok = true;
+    try {
+      await copyText(ip);
+    } catch {
+      ok = false;
+    }
+    setCopyState(ok ? 'ok' : 'error');
+    window.setTimeout(() => setCopyState(''), 1500);
+  }
+
+  const groups = groupByIp(results);
+  const pending = results.filter((result) => result.state === 'pending').length;
+  const failed = results.filter((result) => result.state === 'error').length;
+  const succeeded = results.length - pending - failed;
+  const failure = failed > 0 ? `，另有 ${failed} 个服务失败` : '';
+
+  let status = { text: '', kind: '' as '' | 'ok' | 'error' };
+  if (pending > 0) {
+    status.text = `正在检测，已完成 ${results.length - pending} / ${results.length}。`;
+  } else if (succeeded === 0) {
+    status = { text: '所有服务都没有返回结果，请检查网络后重试。', kind: 'error' };
+  } else if (groups.length === 1) {
+    status = { text: `${succeeded} 个服务返回的 IP 一致${failure}。`, kind: 'ok' };
+  } else {
+    status.text = `${succeeded} 个服务返回了 ${groups.length} 个不同的 IP${failure}。`;
+  }
+
+  return (
+    <Layout>
+      <h1 className="page-title">IP 检测</h1>
+      <p className="lead">
+        向多个外部服务查询你当前的出口 IP，并对比它们各自看到的结果。请求由浏览器直接发往这些服务，本页面不保存任何数据。
+      </p>
+
+      <div className="toolbar">
+        <button type="button" className="btn btn-primary" onClick={() => void run()} disabled={running}>
+          {running ? '正在检测…' : '重新检测'}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => copy(groups[0].ip)}
+          disabled={groups.length === 0}
+        >
+          {copyState === 'ok' ? '已复制' : copyState === 'error' ? '复制失败' : '复制 IP'}
+        </button>
+      </div>
+
+      <p
+        className={status.kind ? `status ${status.kind}` : 'status'}
+        role="status"
+        aria-live="polite"
+      >
+        {status.text}
+      </p>
+
+      {groups.length > 0 && (
+        <section className="ip-card">
+          <h2 className="ip-title">出口 IP</h2>
+          <ul className="ip-list">
+            {groups.map((group) => (
+              <li className="ip-group" key={group.ip}>
+                <code className="ip-value">{group.ip}</code>
+                <span className="ip-detail">
+                  IPv{group.version} · {group.hosts.length} 个服务：{group.hosts.join('、')}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {groups.length > 1 && (
+            <p className="ip-note">
+              各服务看到的 IP 不一致，常见原因是同时有 IPv4 和 IPv6，或者走了代理、分流。
+            </p>
+          )}
+        </section>
+      )}
+
+      <section className="ip-card">
+        <h2 className="ip-title">各服务结果</h2>
+        <ul className="ip-list">
+          {results.map((result) => (
+            <li className="ip-row" key={result.id}>
+              <span className="ip-host">{result.host}</span>
+              {result.state === 'ok' && <code className="ip-value">{result.ip}</code>}
+              {result.state === 'ok' && <span className="ip-meta">{result.elapsed} ms</span>}
+              {result.state === 'ok' && result.detail && (
+                <span className="ip-detail">{result.detail}</span>
+              )}
+              {result.state === 'error' && <span className="ip-error">{result.error}</span>}
+              {result.state === 'pending' && <span className="ip-pending">检测中…</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="ip-note">
+        显示的是各服务看到的公网出口 IP。使用代理或 VPN 时，看到的是代理的 IP；同一局域网内的设备通常共用一个出口 IP。
+      </p>
+    </Layout>
+  );
+}

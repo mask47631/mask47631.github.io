@@ -54,6 +54,12 @@ export const timeTool: Tool = {
   summary: '时间戳与日期时间互转'
 };
 
+export const ipTool: Tool = {
+  path: '/ip',
+  title: 'IP 检测',
+  summary: '向多个外部服务查询当前的出口 IP 并对比结果'
+};
+
 export const shellTool: Tool = {
   path: '/shell',
   title: 'Web Shell',
@@ -70,6 +76,7 @@ export const tools: Tool[] = [
   jsonTool,
   xmlTool,
   timeTool,
+  ipTool,
   mailTool,
   iconTool,
   tweetTool,

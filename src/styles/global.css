@@ -728,6 +728,115 @@ a.brand:focus-visible,
   }
 }
 
+/* IP 检测 */
+.ip-card {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.ip-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ip-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ip-row,
+.ip-group {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 10px 0;
+}
+
+.ip-row + .ip-row,
+.ip-group + .ip-group {
+  border-top: 1px solid var(--line);
+}
+
+.ip-host {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ip-value {
+  grid-column: 1;
+  min-width: 0;
+  font: 14px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.ip-detail {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.ip-meta {
+  grid-column: 2;
+  justify-self: end;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ip-error {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--error);
+}
+
+.ip-pending {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.ip-group .ip-value {
+  font-size: 20px;
+}
+
+.ip-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (min-width: 640px) {
+  .ip-row {
+    grid-template-columns: 180px 1fr auto;
+  }
+
+  .ip-host {
+    grid-column: 1;
+  }
+
+  .ip-row .ip-value {
+    grid-column: 2;
+  }
+
+  .ip-row .ip-detail,
+  .ip-row .ip-error,
+  .ip-row .ip-pending {
+    grid-column: 2 / -1;
+  }
+
+  .ip-meta {
+    grid-column: 3;
+  }
+}
+
 /* Web Shell */
 .container-wide {
   max-width: 1680px;
