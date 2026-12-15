@@ -3,7 +3,13 @@ import Layout from '../components/Layout';
 import CommandPanel from '../components/shell/CommandPanel';
 import ConfigDialog from '../components/shell/ConfigDialog';
 import GatewayDownload from '../components/shell/GatewayDownload';
-import { AuthPromptDialog, ConfirmDialog, HostKeyDialog, MasterPasswordDialog } from '../components/shell/Prompts';
+import {
+  AuthPromptDialog,
+  ConfirmDialog,
+  HostKeyDialog,
+  MasterPasswordDialog,
+  TokenDialog
+} from '../components/shell/Prompts';
 import ServerDialog, { type ServerDialogResult } from '../components/shell/ServerDialog';
 import ServerPanel from '../components/shell/ServerPanel';
 import SftpPanel from '../components/shell/SftpPanel';
@@ -415,6 +421,7 @@ export default function WebShell() {
       {shell.hostKeyPrompt && (
         <HostKeyDialog prompt={shell.hostKeyPrompt} onTrust={shell.trustHost} onReject={shell.rejectHost} />
       )}
+      {shell.tokenPrompt && <TokenDialog onSubmit={shell.answerToken} />}
     </Layout>
   );
 }

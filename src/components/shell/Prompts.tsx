@@ -174,6 +174,51 @@ export function HostKeyDialog({
   );
 }
 
+export function TokenDialog({ onSubmit }: { onSubmit: (token: string | null) => void }) {
+  const [token, setToken] = useState('');
+  const [show, setShow] = useState(false);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (token.trim()) onSubmit(token.trim());
+  }
+
+  return (
+    <Modal title="网关需要访问令牌" onClose={() => onSubmit(null)}>
+      <form className="prompt-form" onSubmit={submit}>
+        <p className="prompt-text">网关拒绝了这次连接，因为它没有收到正确的访问令牌。</p>
+        <p className="prompt-hint">
+          令牌在网关启动时打印在它的窗口里（“访问令牌”那一行），复制后填在下面。令牌只保存在这台电脑的浏览器里。
+        </p>
+        <label className="field-block">
+          访问令牌
+          <span className="config-token">
+            <input
+              type={show ? 'text' : 'password'}
+              value={token}
+              onChange={(event) => setToken(event.target.value)}
+              autoFocus
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <button type="button" className="btn btn-small" onClick={() => setShow(!show)}>
+              {show ? '隐藏' : '显示'}
+            </button>
+          </span>
+        </label>
+        <div className="prompt-actions">
+          <button type="button" className="btn" onClick={() => onSubmit(null)}>
+            取消
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={!token.trim()}>
+            保存并重连
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 export function ConfirmDialog({
   title,
   message,

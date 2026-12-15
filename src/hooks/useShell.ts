@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { messageOf } from '../lib/shell/format';
-import { SessionManager, type Snapshot } from '../lib/shell/session';
+import { SessionManager, type ShellSession, type Snapshot } from '../lib/shell/session';
 import {
   buildExport,
   clearConfig,
@@ -85,6 +85,8 @@ export function useShell() {
   const [masterPrompt, setMasterPrompt] = useState<MasterPrompt | null>(null);
   const [authPrompt, setAuthPrompt] = useState<AuthPromptState | null>(null);
   const [hostKeyPrompt, setHostKeyPrompt] = useState<HostKeyPrompt | null>(null);
+  // 网关拒绝令牌时，记下是哪个会话需要重新提供令牌
+  const [tokenPrompt, setTokenPrompt] = useState<ShellSession | null>(null);
   const [notice, setNotice] = useState<Notice>({ text: '', kind: '' });
 
   // 事件回调里要读最新的配置和会话管理器
@@ -130,6 +132,7 @@ export function useShell() {
         }
       });
     });
+    instance.on('token-required', ({ session }) => setTokenPrompt(session));
     return () => {
       managerRef.current = null;
       instance.dispose();
@@ -315,6 +318,8 @@ export function useShell() {
 
   // 页面由网关托管时，令牌可以直接读到；其他页面跨源访问不到
   async function sameOriginToken(): Promise<string> {
+    // GitHub Pages 只能托管静态文件，不可能跑网关，没必要去请求
+    if (location.hostname.endsWith('.github.io')) return '';
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}gateway-info.json`, { cache: 'no-store' });
       if (!response.ok) return '';
@@ -325,7 +330,7 @@ export function useShell() {
     }
   }
 
-  /** 网关地址和令牌：设置里填了就用填的；否则页面由网关托管时用同源地址，其余用本机默认地址 */
+  /** 网关地址和令牌：设置里填了就用填的；否则页面由网关托管时用同源地址和它下发的令牌，其余用本机默认地址和设置里的令牌 */
   async function resolveGateway(): Promise<{ url: string; token: string }> {
     const { gatewayUrl, gatewayToken } = configRef.current.settings;
     if (gatewayUrl) return { url: gatewayUrl, token: gatewayToken || (await sameOriginToken()) };
@@ -333,7 +338,7 @@ export function useShell() {
     if (token) {
       return { url: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`, token };
     }
-    return { url: DEFAULT_GATEWAY_URL, token: '' };
+    return { url: DEFAULT_GATEWAY_URL, token: gatewayToken };
   }
 
   /** 测试网关是否可达，返回给用户看的提示 */
@@ -400,6 +405,16 @@ export function useShell() {
 
   function rejectHost(): void {
     hostKeyPrompt?.respond(false);
+  }
+
+  /** 用户在令牌弹窗里提交或取消；提交后保存令牌，并让这个会话用新令牌重连 */
+  function answerToken(token: string | null): void {
+    const session = tokenPrompt;
+    setTokenPrompt(null);
+    if (!session || !token) return;
+    updateSettings({ gatewayToken: token });
+    session.updateToken(token);
+    session.reconnect();
   }
 
   // ---------- 常用命令 ----------
@@ -508,11 +523,13 @@ export function useShell() {
     masterPrompt,
     authPrompt,
     hostKeyPrompt,
+    tokenPrompt,
     notice,
     showNotice,
     answerAuth,
     trustHost,
     rejectHost,
+    answerToken,
     lock,
     resetVault,
     changeMaster,

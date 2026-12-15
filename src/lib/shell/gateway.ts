@@ -9,6 +9,8 @@ const TAG_DOWNLOAD = 2;
 const REQUEST_TIMEOUT = 60000;
 const PING_INTERVAL = 20000;
 const PONG_TIMEOUT = 10000;
+// 收到网关的错误消息后，最多等这么久看它会不会关闭连接
+const ERROR_CLOSE_WAIT = 5000;
 const UPLOAD_CHUNK = 256 * 1024;
 const SEND_HIGH_WATER = 4 * 1024 * 1024;
 const SEND_LOW_WATER = 1024 * 1024;
@@ -92,6 +94,7 @@ export class GatewayClient {
     return new Promise((resolve, reject) => {
       let settled = false;
       let opened = false;
+      let errorTimer = 0;
       const settle = (finish: () => void) => {
         if (settled) return;
         settled = true;
@@ -130,14 +133,17 @@ export class GatewayClient {
         if (message.type === 'ready') {
           const shell = message.shell === true;
           settle(() => resolve({ shell }));
-        } else if (message.type === 'error') {
+        } else if (message.type === 'error' && !settled) {
+          // 网关发完错误就会关闭连接；等关闭事件再判失败，这样能拿到关闭码（令牌被拒是 4001）
           const text = message.message;
-          settle(() => reject(new Error(text)));
+          window.clearTimeout(errorTimer);
+          errorTimer = window.setTimeout(() => settle(() => reject(new Error(text))), ERROR_CLOSE_WAIT);
         }
         this.handleMessage(message);
       };
 
       ws.onclose = (event) => {
+        window.clearTimeout(errorTimer);
         this.stopHeartbeat();
         if (this.ws === ws) this.ws = null;
         let reason = this.closeMessage || this.lastError || describeClose(event.code);

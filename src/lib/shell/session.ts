@@ -35,6 +35,8 @@ type SessionEvents = {
     respond: (answers: string[] | null) => void;
   };
   'host-key': { session: ShellSession; info: HostKeyInfo; respond: (accept: boolean) => void };
+  /** 网关拒绝了这个连接用的令牌，需要用户重新提供 */
+  'token-required': { session: ShellSession };
 };
 
 const DARK_COLORS = {
@@ -108,7 +110,7 @@ export class ShellSession {
   constructor(
     readonly server: ServerInfo,
     private readonly params: ConnectParams,
-    private readonly token: string,
+    private token: string,
     private readonly url: string,
     settings: ShellSettings
   ) {
@@ -175,6 +177,11 @@ export class ShellSession {
     if (this.client || this.connecting || this.disposed) return;
     this.writeNotice('正在重新连接…');
     void this.connect();
+  }
+
+  /** 换用新的网关令牌，下次连接或重连时生效 */
+  updateToken(token: string): void {
+    this.token = token;
   }
 
   disconnect(): void {
@@ -278,6 +285,8 @@ export class ShellSession {
       this.status = 'disconnected';
       this.message = info.message;
       this.events.emit('change');
+      // 4001 是网关拒绝令牌；页面据此弹出令牌输入框
+      if (info.code === 4001) this.events.emit('token-required', { session: this });
     });
     client.on('auth-prompt', (prompt) =>
       this.events.emit('auth-prompt', {
@@ -373,6 +382,7 @@ export class SessionManager {
     session.on('change', () => this.refresh());
     session.on('auth-prompt', (payload) => this.events.emit('auth-prompt', payload));
     session.on('host-key', (payload) => this.events.emit('host-key', payload));
+    session.on('token-required', (payload) => this.events.emit('token-required', payload));
     this.sessions.push(session);
     this.activate(session.id);
     return session;
