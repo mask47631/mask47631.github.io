@@ -3,10 +3,12 @@ import { Link } from 'react-router';
 
 type Props = {
   home?: boolean;
+  /** 宽屏布局：工具需要更大空间时使用 */
+  wide?: boolean;
   children: ReactNode;
 };
 
-export default function Layout({ home = false, children }: Props) {
+export default function Layout({ home = false, wide = false, children }: Props) {
   return (
     <>
       <header className="site-header">
@@ -18,7 +20,7 @@ export default function Layout({ home = false, children }: Props) {
           </Link>
         )}
       </header>
-      <main className="container">{children}</main>
+      <main className={wide ? 'container container-wide' : 'container'}>{children}</main>
     </>
   );
 }

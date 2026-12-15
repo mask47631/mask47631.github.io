@@ -727,3 +727,956 @@ a.brand:focus-visible,
     grid-template-columns: 1fr 160px;
   }
 }
+
+/* Web Shell */
+.container-wide {
+  max-width: none;
+}
+
+.btn-small {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.btn.is-on {
+  border-color: var(--fg);
+  background: var(--surface);
+}
+
+.btn-danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.btn-danger:hover {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--bg);
+}
+
+.shell-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.shell-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.shell-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.shell-side,
+.shell-files,
+.shell-main {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.shell-side,
+.shell-files {
+  display: flex;
+  flex-direction: column;
+  max-height: 76vh;
+}
+
+.shell-main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  .shell-body {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  .shell-files {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .shell-body {
+    grid-template-columns: 260px minmax(0, 1fr) 440px;
+  }
+
+  .shell-files {
+    grid-column: auto;
+  }
+}
+
+/* 侧栏 */
+.shell-seg {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-seg button {
+  flex: 1;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.shell-seg button.is-on {
+  border-bottom-color: var(--fg);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.shell-seg .shell-seg-close {
+  flex: none;
+  width: 36px;
+  border-left: 1px solid var(--line);
+  font-size: 18px;
+}
+
+.shell-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.shell-panel-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-filter {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+}
+
+.shell-panel > .shell-check {
+  padding: 8px 10px 0;
+}
+
+.shell-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.shell-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.shell-empty {
+  margin: 0;
+  padding: 16px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.server-list,
+.cmd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.server-list ul,
+.cmd-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.server-group {
+  margin: 0;
+  padding: 8px 10px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.server-item,
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--surface);
+}
+
+.server-item:hover,
+.cmd-item:hover {
+  background: var(--surface);
+}
+
+.server-main,
+.cmd-main {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.server-name,
+.server-addr,
+.server-tags,
+.cmd-name,
+.cmd-code {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-name,
+.cmd-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.server-name::before {
+  content: '';
+  display: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.server-item.is-open .server-name::before {
+  display: inline-block;
+}
+
+.server-addr,
+.cmd-code {
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+}
+
+.server-tags {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.server-actions,
+.cmd-actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.cmd-form {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.cmd-form textarea {
+  min-height: 60px;
+  font: 13px/1.5 var(--mono);
+}
+
+/* 会话标签、工具栏、终端 */
+.shell-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.shell-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  padding: 5px 6px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.shell-tab.is-active {
+  border-color: var(--fg);
+}
+
+.shell-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-tab-close {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.shell-tab-close:hover {
+  background: var(--line);
+  color: var(--fg);
+}
+
+.shell-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.shell-dot.is-connecting {
+  background: #c4a000;
+}
+
+.shell-dot.is-connected {
+  background: var(--ok);
+}
+
+.shell-dot.is-disconnected {
+  background: var(--error);
+}
+
+.shell-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+}
+
+.shell-search {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+}
+
+.shell-filter:focus,
+.sftp-path:focus,
+.shell-search input:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: -1px;
+}
+
+.shell-terminals {
+  position: relative;
+  height: 68vh;
+  min-height: 320px;
+  background: #1e1e1e;
+}
+
+.shell-terminals.is-light {
+  background: #ffffff;
+}
+
+.shell-term {
+  position: absolute;
+  inset: 0;
+  display: none;
+  padding: 6px;
+}
+
+.shell-term.is-active {
+  display: block;
+}
+
+.shell-term > div {
+  width: 100%;
+  height: 100%;
+}
+
+.shell-welcome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #b0b0b0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.shell-welcome p {
+  max-width: 460px;
+  margin: 0 0 8px;
+}
+
+.shell-welcome .shell-welcome-title {
+  color: #e6e6e6;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.shell-welcome code {
+  color: #e6e6e6;
+  font-family: var(--mono);
+}
+
+.shell-terminals.is-light .shell-welcome {
+  color: var(--muted);
+}
+
+.shell-terminals.is-light .shell-welcome .shell-welcome-title,
+.shell-terminals.is-light .shell-welcome code {
+  color: var(--fg);
+}
+
+.shell-status {
+  min-height: 1.6em;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.shell-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background: var(--bg);
+}
+
+.shell-fullscreen .shell-body {
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.shell-fullscreen .shell-terminals {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+/* SFTP 文件管理 */
+.shell-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sftp {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sftp-host {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sftp-bar,
+.sftp-actions,
+.sftp-selected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sftp-path {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: 13px/1.5 var(--mono);
+}
+
+.sftp-selected {
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.sftp-list {
+  flex: 1;
+  min-height: 160px;
+  overflow: auto;
+}
+
+.sftp-list.is-drag {
+  outline: 2px dashed var(--fg);
+  outline-offset: -4px;
+}
+
+.sftp-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sftp-list th {
+  position: sticky;
+  top: 0;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sftp-list td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--surface);
+  vertical-align: middle;
+}
+
+.sftp-list tr.is-selected td {
+  background: var(--surface);
+}
+
+.sftp-check {
+  width: 28px;
+  text-align: center;
+}
+
+.sftp-check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.sftp-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sftp-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sftp-open:hover .sftp-label {
+  text-decoration: underline;
+}
+
+.sftp-mark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #9aa0a6;
+}
+
+.sftp-mark.is-dir {
+  background: #3465a4;
+}
+
+.sftp-mark.is-link {
+  background: #06989a;
+}
+
+.sftp-mark.is-other {
+  border: 1px solid #9aa0a6;
+  background: transparent;
+}
+
+.sftp-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sftp-label.is-dir {
+  font-weight: 600;
+}
+
+.sftp-link {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sftp-num,
+.sftp-time,
+.sftp-mode {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sftp-mode {
+  font: 12px/1.5 var(--mono);
+}
+
+.sftp-tip {
+  margin: 0;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sftp-transfers {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.sftp-transfers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sftp-transfers ul {
+  max-height: 120px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.sftp-transfers li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 12px;
+}
+
+.sftp-transfer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sftp-transfer-error {
+  color: var(--error);
+}
+
+.sftp-transfers progress {
+  flex: none;
+  width: 90px;
+  height: 8px;
+}
+
+/* 弹窗 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 12px 24px;
+  background: rgba(0, 0, 0, 0.4);
+  overflow-y: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-wide {
+  max-width: 720px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.modal-body {
+  padding: 16px;
+}
+
+.modal-body .form-grid {
+  margin-bottom: 0;
+}
+
+.prompt-form {
+  display: grid;
+  gap: 12px;
+}
+
+.prompt-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.prompt-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hostkey {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.hostkey dt {
+  color: var(--muted);
+}
+
+.hostkey dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hostkey code {
+  font: 13px/1.5 var(--mono);
+}
+
+.key-text {
+  min-height: 110px;
+  font: 12px/1.5 var(--mono);
+  white-space: pre;
+}
+
+.link-button {
+  margin-left: 6px;
+  color: var(--fg);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.server-advanced {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.server-advanced summary {
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.server-advanced .form-grid {
+  margin-top: 12px;
+}
+
+.editor-text {
+  min-height: 60vh;
+  font: 13px/1.5 var(--mono);
+  white-space: pre;
+  tab-size: 4;
+}
+
+.config {
+  display: grid;
+  gap: 20px;
+}
+
+.config-section {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.config-section:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.config-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.config-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.config-row .status {
+  min-height: 0;
+  margin: 0;
+}
+
+.config-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.config-help code {
+  font: 12px/1.5 var(--mono);
+}
+
+.config-token {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.config-token input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.shell-tab:focus-visible,
+.shell-seg button:focus-visible,
+.server-main:focus-visible,
+.cmd-main:focus-visible,
+.sftp-open:focus-visible,
+.sftp-sort:focus-visible,
+.modal-close:focus-visible,
+.link-button:focus-within {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}

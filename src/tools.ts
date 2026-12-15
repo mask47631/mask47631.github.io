@@ -54,4 +54,10 @@ export const timeTool: Tool = {
   summary: '时间戳与日期时间互转'
 };
 
-export const tools: Tool[] = [jsonTool, xmlTool, timeTool, mailTool, iconTool, tweetTool, transferTool];
+export const shellTool: Tool = {
+  path: '/shell',
+  title: 'Web Shell',
+  summary: '在浏览器里连接 SSH 服务器：终端、SFTP 文件管理、常用命令'
+};
+
+export const tools: Tool[] = [jsonTool, xmlTool, timeTool, mailTool, iconTool, tweetTool, transferTool, shellTool];

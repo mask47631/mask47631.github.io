@@ -8,6 +8,9 @@ dist
 # 日志
 *.log
 
+# 网关自动生成的访问令牌
+server/.gateway-token
+
 # 项目说明，不提交
 .codebuddy
 

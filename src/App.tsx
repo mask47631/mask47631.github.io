@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import ToolPage from './components/ToolPage';
 import AppIcons from './pages/AppIcons';
@@ -8,6 +9,9 @@ import NotFound from './pages/NotFound';
 import Timestamp from './pages/Timestamp';
 import TweetMedia from './pages/TweetMedia';
 import { jsonTool, xmlTool } from './tools';
+
+// 终端模拟器体积较大，按需加载
+const WebShell = lazy(() => import('./pages/WebShell'));
 
 export default function App() {
   return (
@@ -20,6 +24,14 @@ export default function App() {
       <Route path="tweet-media" element={<TweetMedia />} />
       <Route path="p2p" element={<FileTransfer />} />
       <Route path="timestamp" element={<Timestamp />} />
+      <Route
+        path="shell"
+        element={
+          <Suspense fallback={<p className="status">正在加载…</p>}>
+            <WebShell />
+          </Suspense>
+        }
+      />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

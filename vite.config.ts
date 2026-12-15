@@ -35,6 +35,13 @@ function githubPagesFallback(): Plugin {
 
 export default defineConfig({
   base,
+  // 本地开发时把网关的 WebSocket 和令牌接口转发过去，页面和网关同源
+  server: {
+    proxy: {
+      '/ws': { target: 'ws://127.0.0.1:7788', ws: true },
+      '/gateway-info.json': 'http://127.0.0.1:7788'
+    }
+  },
   plugins: [
     react(),
     githubPagesFallback(),
