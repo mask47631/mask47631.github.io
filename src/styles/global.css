@@ -264,3 +264,114 @@ a.brand:focus-visible,
     min-height: 420px;
   }
 }
+
+/* 邮箱服务器测试 */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.field-block {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field-block input,
+.field-block select,
+.field-block textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.field-block textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.field-block input:focus,
+.field-block select:focus,
+.field-block textarea:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: -1px;
+}
+
+.field-hint,
+.field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.field-hint {
+  color: var(--muted);
+}
+
+.field-error {
+  color: var(--error);
+}
+
+.command {
+  margin-bottom: 20px;
+}
+
+.command-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.command-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.command-note {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.command-code {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-x: auto;
+  font: 13px/1.6 var(--mono);
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .field-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) {
+  .field-block input,
+  .field-block select,
+  .field-block textarea {
+    font-size: 14px;
+  }
+}

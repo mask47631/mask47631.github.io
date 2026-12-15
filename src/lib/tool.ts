@@ -9,6 +9,10 @@ export type Tool = {
   title: string;
   /** 一句话说明 */
   summary: string;
+};
+
+/** 文本进、文本出的工具 */
+export type TextTool = Tool & {
   /** 输入框占位文字 */
   placeholder: string;
   /** 输入为空时的提示 */

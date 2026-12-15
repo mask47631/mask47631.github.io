@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { copyText } from '../lib/clipboard';
-import type { Indent, Tool, ToolAction } from '../lib/tool';
+import type { Indent, TextTool, ToolAction } from '../lib/tool';
 
 export type Status = {
   text: string;
@@ -13,7 +13,7 @@ const INDENT: Record<Indent, string> = {
   tab: '\t'
 };
 
-export function useTool(tool: Tool) {
+export function useTool(tool: TextTool) {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [status, setStatus] = useState<Status>({ text: '', kind: '' });

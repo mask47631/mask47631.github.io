@@ -1,8 +1,8 @@
 import { describeJsonError, formatJson, minifyJson } from './lib/json';
-import type { Tool } from './lib/tool';
+import type { TextTool, Tool } from './lib/tool';
 import { describeXmlError, formatXml, minifyXml } from './lib/xml';
 
-export const jsonTool: Tool = {
+export const jsonTool: TextTool = {
   path: '/json',
   title: 'JSON 工具',
   summary: '格式化、压缩与校验 JSON',
@@ -13,7 +13,7 @@ export const jsonTool: Tool = {
   describeError: describeJsonError
 };
 
-export const xmlTool: Tool = {
+export const xmlTool: TextTool = {
   path: '/xml',
   title: 'XML 工具',
   summary: '格式化、压缩与校验 XML',
@@ -24,4 +24,10 @@ export const xmlTool: Tool = {
   describeError: describeXmlError
 };
 
-export const tools: Tool[] = [jsonTool, xmlTool];
+export const mailTool: Tool = {
+  path: '/mail',
+  title: '邮箱服务器测试',
+  summary: '填写 SMTP 信息，生成测试邮件命令'
+};
+
+export const tools: Tool[] = [jsonTool, xmlTool, mailTool];

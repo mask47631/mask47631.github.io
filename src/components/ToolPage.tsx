@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useTool } from '../hooks/useTool';
-import type { Indent, Tool } from '../lib/tool';
+import type { Indent, TextTool } from '../lib/tool';
 import Layout from './Layout';
 
-export default function ToolPage({ tool }: { tool: Tool }) {
+export default function ToolPage({ tool }: { tool: TextTool }) {
   usePageTitle(tool.title);
   const { input, output, status, indent, setInput, format, minify, changeIndent, copy, clear } =
     useTool(tool);
