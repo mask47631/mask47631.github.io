@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Layout from '../components/Layout';
 import CommandPanel from '../components/shell/CommandPanel';
 import ConfigDialog from '../components/shell/ConfigDialog';
+import GatewayDownload from '../components/shell/GatewayDownload';
 import { AuthPromptDialog, ConfirmDialog, HostKeyDialog, MasterPasswordDialog } from '../components/shell/Prompts';
 import ServerDialog, { type ServerDialogResult } from '../components/shell/ServerDialog';
 import ServerPanel from '../components/shell/ServerPanel';
@@ -95,6 +96,8 @@ export default function WebShell() {
       return;
     }
     if (!(await shell.saveServer(result.server, result.secret, result.remember))) return;
+    // 没勾"记住"的凭据不落盘，但本次打开页面期间有效，连接时不用再填一遍
+    if (result.secret && !result.remember) shell.keepSecret(result.server, result.secret);
     shell.showNotice(
       result.connect ? `已保存「${result.server.name}」，正在连接。` : `已保存「${result.server.name}」。`,
       'ok'
@@ -362,10 +365,8 @@ export default function WebShell() {
               {sessions.length === 0 && (
                 <div className="shell-welcome">
                   <p className="shell-welcome-title">还没有打开的会话</p>
-                  <p>
-                    打开侧栏选择一台服务器连接，或者点“新连接”添加一台。连接前需要先在项目根目录运行{' '}
-                    <code>npm run gateway</code> 启动网关。
-                  </p>
+                  <p>打开侧栏选择一台服务器连接，或者点“新连接”添加一台。连接前需要先启动网关。</p>
+                  <GatewayDownload />
                 </div>
               )}
             </div>

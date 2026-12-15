@@ -1,0 +1,76 @@
+name: 发布网关程序
+
+# 手动触发，或推送 v* 标签时触发；产物发布到 GitHub Releases，页面上的下载链接指向最新版
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: webshell-gateway-win32-x64.exe
+          - os: macos-latest
+            asset: webshell-gateway-darwin-arm64
+          - os: macos-13
+            asset: webshell-gateway-darwin-x64
+          - os: ubuntu-latest
+            asset: webshell-gateway-linux-x64
+    steps:
+      - uses: actions/checkout@v7
+      # Node 22 的可执行文件比新版本小，下载更快
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm --prefix server ci
+      - run: node server/build.mjs
+      - name: 冒烟测试
+        shell: bash
+        env:
+          ASSET: ${{ matrix.asset }}
+        run: |
+          bin="server/build/$ASSET"
+          "$bin" --version
+          "$bin" --no-open --port 7788 &
+          pid=$!
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:7788/health; then break; fi
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:7788/shell
+          kill "$pid"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: server/build/${{ matrix.asset }}
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: 发布到 Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('gateway-{0}', github.run_number) }}
+        run: |
+          gh release create "$TAG" artifacts/* \
+            --title "网关程序 $TAG" \
+            --notes "下载对应系统的可执行文件直接运行即可。Windows 首次运行若弹出 SmartScreen 提示，点“更多信息 → 仍要运行”；macOS 首次运行请右键 → 打开。"

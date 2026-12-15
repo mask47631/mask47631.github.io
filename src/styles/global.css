@@ -730,7 +730,7 @@ a.brand:focus-visible,
 
 /* Web Shell */
 .container-wide {
-  max-width: none;
+  max-width: 1680px;
 }
 
 .btn-small {
@@ -808,9 +808,9 @@ a.brand:focus-visible,
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1500px) {
   .shell-body {
-    grid-template-columns: 260px minmax(0, 1fr) 440px;
+    grid-template-columns: 260px minmax(0, 1fr) minmax(380px, 30%);
   }
 
   .shell-files {
@@ -1188,6 +1188,30 @@ a.brand:focus-visible,
 .shell-terminals.is-light .shell-welcome .shell-welcome-title,
 .shell-terminals.is-light .shell-welcome code {
   color: var(--fg);
+}
+
+.gateway-download {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gateway-download-title {
+  margin: 0;
+}
+
+.gateway-download-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shell-welcome .gateway-download-links {
+  justify-content: center;
+}
+
+.shell-welcome .field-hint {
+  color: inherit;
 }
 
 .shell-status {

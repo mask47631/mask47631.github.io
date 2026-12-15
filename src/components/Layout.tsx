@@ -11,7 +11,7 @@ type Props = {
 export default function Layout({ home = false, wide = false, children }: Props) {
   return (
     <>
-      <header className="site-header">
+      <header className={wide ? 'site-header container-wide' : 'site-header'}>
         {home ? (
           <h1 className="brand">Mask47631网页工具箱</h1>
         ) : (

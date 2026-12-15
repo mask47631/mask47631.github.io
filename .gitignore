@@ -11,6 +11,9 @@ dist
 # 网关自动生成的访问令牌
 server/.gateway-token
 
+# 网关打包的中间文件和可执行文件
+server/build
+
 # 项目说明，不提交
 .codebuddy
 

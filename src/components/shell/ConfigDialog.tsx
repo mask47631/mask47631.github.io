@@ -3,6 +3,7 @@ import type { useShell } from '../../hooks/useShell';
 import { downloadBlob } from '../../lib/shell/format';
 import { DEFAULT_GATEWAY_URL, type ImportMode } from '../../lib/shell/storage';
 import type { TerminalTheme } from '../../lib/shell/types';
+import GatewayDownload from './GatewayDownload';
 import Modal from './Modal';
 import { ConfirmDialog } from './Prompts';
 
@@ -127,9 +128,10 @@ export default function ConfigDialog({ shell, onClose }: Props) {
             {testResult && <span className="status">{testResult}</span>}
           </div>
           <p className="config-help">
-            浏览器不能直接连 SSH，需要先在项目根目录运行 <code>npm run gateway</code> 启动网关（第一次先运行{' '}
-            <code>npm --prefix server install</code>）。网关启动时会打印访问令牌。
+            浏览器不能直接连 SSH，需要先启动网关：在项目根目录运行 <code>npm run gateway</code>（第一次先运行{' '}
+            <code>npm --prefix server install</code>），或者下载下面的可执行文件。网关启动时会打印访问令牌。
           </p>
+          <GatewayDownload />
         </section>
 
         <section className="config-section">
