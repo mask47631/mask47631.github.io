@@ -48,4 +48,10 @@ export const transferTool: Tool = {
   summary: '两台设备点对点直传文件，不经过服务器'
 };
 
-export const tools: Tool[] = [jsonTool, xmlTool, mailTool, iconTool, tweetTool, transferTool];
+export const timeTool: Tool = {
+  path: '/timestamp',
+  title: '时间戳工具',
+  summary: '时间戳与日期时间互转'
+};
+
+export const tools: Tool[] = [jsonTool, xmlTool, timeTool, mailTool, iconTool, tweetTool, transferTool];

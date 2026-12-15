@@ -5,6 +5,7 @@ import FileTransfer from './pages/FileTransfer';
 import Home from './pages/Home';
 import MailTest from './pages/MailTest';
 import NotFound from './pages/NotFound';
+import Timestamp from './pages/Timestamp';
 import TweetMedia from './pages/TweetMedia';
 import { jsonTool, xmlTool } from './tools';
 
@@ -18,6 +19,7 @@ export default function App() {
       <Route path="app-icons" element={<AppIcons />} />
       <Route path="tweet-media" element={<TweetMedia />} />
       <Route path="p2p" element={<FileTransfer />} />
+      <Route path="timestamp" element={<Timestamp />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

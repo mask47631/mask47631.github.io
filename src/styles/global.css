@@ -668,3 +668,62 @@ a.brand:focus-visible,
   height: 8px;
   margin: 0 0 12px;
 }
+
+/* 时间戳工具 */
+.time-card {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.time-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.time-inputs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.time-field {
+  margin-bottom: 12px;
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.time-row + .time-row {
+  border-top: 1px solid var(--line);
+}
+
+.time-label {
+  flex: 0 0 64px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.time-value {
+  flex: 1;
+  min-width: 0;
+  font: 14px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.time-row .btn {
+  flex: none;
+}
+
+@media (min-width: 640px) {
+  .time-inputs {
+    grid-template-columns: 1fr 160px;
+  }
+}
