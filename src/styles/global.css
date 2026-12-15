@@ -375,3 +375,109 @@ a.brand:focus-visible,
     font-size: 14px;
   }
 }
+
+/* App 图标生成 */
+.upload {
+  position: relative;
+  display: block;
+  margin-bottom: 16px;
+  padding: 28px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+}
+
+.upload:hover,
+.upload:focus-within {
+  border-color: var(--fg);
+}
+
+.upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-title {
+  display: block;
+  font-weight: 600;
+}
+
+.upload-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.icon-options {
+  margin-bottom: 16px;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.color-row input[type='color'] {
+  width: 40px;
+  height: 32px;
+  margin-top: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: default;
+}
+
+.group-title {
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-grid li {
+  text-align: center;
+}
+
+.icon-grid img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.icon-size {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.icon-name {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-all;
+}

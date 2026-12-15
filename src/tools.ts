@@ -30,4 +30,10 @@ export const mailTool: Tool = {
   summary: '填写 SMTP 信息，生成测试邮件命令'
 };
 
-export const tools: Tool[] = [jsonTool, xmlTool, mailTool];
+export const iconTool: Tool = {
+  path: '/app-icons',
+  title: 'App 图标生成',
+  summary: '上传图片，生成安卓和苹果应用图标并打包下载'
+};
+
+export const tools: Tool[] = [jsonTool, xmlTool, mailTool, iconTool];
