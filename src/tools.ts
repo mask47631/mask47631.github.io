@@ -57,7 +57,23 @@ export const timeTool: Tool = {
 export const shellTool: Tool = {
   path: '/shell',
   title: 'Web Shell',
-  summary: '在浏览器里连接 SSH 服务器：终端、SFTP 文件管理、常用命令'
+  summary: '在浏览器里连接 SSH 服务器：终端、SFTP'
 };
 
-export const tools: Tool[] = [jsonTool, xmlTool, timeTool, mailTool, iconTool, tweetTool, transferTool, shellTool];
+export const apiTool: Tool = {
+  path: '/api',
+  title: 'HTTP / WS 调试',
+  summary: '发送 GET、POST 等请求和测试 WebSocket'
+};
+
+export const tools: Tool[] = [
+  jsonTool,
+  xmlTool,
+  timeTool,
+  mailTool,
+  iconTool,
+  tweetTool,
+  transferTool,
+  shellTool,
+  apiTool
+];
