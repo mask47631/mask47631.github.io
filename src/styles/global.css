@@ -803,6 +803,11 @@ a.brand:focus-visible,
   color: var(--muted);
 }
 
+.ip-card > .ip-error,
+.ip-card > .ip-pending {
+  margin: 0;
+}
+
 .ip-group .ip-value {
   font-size: 20px;
 }

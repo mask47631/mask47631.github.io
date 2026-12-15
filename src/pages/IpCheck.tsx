@@ -3,8 +3,21 @@ import Layout from '../components/Layout';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { copyText } from '../lib/clipboard';
 import { detect, groupByIp, IP_SERVICES, type IpResult } from '../lib/ip';
+import { gatherCandidates, type RtcCandidate } from '../lib/rtc';
 
 type CopyState = '' | 'ok' | 'error';
+
+type RtcState = {
+  state: 'pending' | 'ok' | 'error';
+  candidates: RtcCandidate[];
+  error: string;
+};
+
+const RTC_LABELS: Record<RtcCandidate['type'], string> = {
+  srflx: '公网地址',
+  host: '本地地址',
+  relay: '中继地址'
+};
 
 function emptyResults(): IpResult[] {
   return IP_SERVICES.map((service) => ({
@@ -22,6 +35,7 @@ export default function IpCheck() {
   usePageTitle('IP 检测');
 
   const [results, setResults] = useState<IpResult[]>(emptyResults);
+  const [rtc, setRtc] = useState<RtcState>({ state: 'pending', candidates: [], error: '' });
   const [running, setRunning] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>('');
   // 重新检测或离开页面时，中断上一轮还没返回的请求
@@ -34,9 +48,10 @@ export default function IpCheck() {
     setRunning(true);
     setCopyState('');
     setResults(emptyResults());
+    setRtc({ state: 'pending', candidates: [], error: '' });
 
-    await Promise.all(
-      IP_SERVICES.map(async (service) => {
+    await Promise.all([
+      ...IP_SERVICES.map(async (service) => {
         const patch = await detect(service, current.signal).then(
           (info) => ({ ...info, state: 'ok' as const, error: '' }),
           (cause: unknown) => ({
@@ -51,8 +66,21 @@ export default function IpCheck() {
         setResults((previous) =>
           previous.map((item) => (item.id === service.id ? { ...item, ...patch } : item))
         );
-      })
-    );
+      }),
+      gatherCandidates(current.signal).then(
+        (candidates) => {
+          if (!current.signal.aborted) setRtc({ state: 'ok', candidates, error: '' });
+        },
+        (cause: unknown) => {
+          if (current.signal.aborted) return;
+          setRtc({
+            state: 'error',
+            candidates: [],
+            error: cause instanceof Error ? cause.message : '检测失败'
+          });
+        }
+      )
+    ]);
     if (!current.signal.aborted) setRunning(false);
   }
 
@@ -77,6 +105,12 @@ export default function IpCheck() {
   const failed = results.filter((result) => result.state === 'error').length;
   const succeeded = results.length - pending - failed;
   const failure = failed > 0 ? `，另有 ${failed} 个服务失败` : '';
+  // WebRTC 看到的公网地址不在各服务的结果里
+  const rtcMismatch =
+    !running &&
+    rtc.candidates.some(
+      (candidate) => candidate.type === 'srflx' && !groups.some((group) => group.ip === candidate.address)
+    );
 
   let status = { text: '', kind: '' as '' | 'ok' | 'error' };
   if (pending > 0) {
@@ -93,7 +127,7 @@ export default function IpCheck() {
     <Layout>
       <h1 className="page-title">IP 检测</h1>
       <p className="lead">
-        向多个外部服务查询你当前的出口 IP，并对比它们各自看到的结果。请求由浏览器直接发往这些服务，本页面不保存任何数据。
+        向多个外部服务查询你当前的出口 IP，并对比它们各自看到的结果，同时用 WebRTC 收集本机地址。请求由浏览器直接发往这些服务，本页面不保存任何数据。
       </p>
 
       <div className="toolbar">
@@ -155,6 +189,42 @@ export default function IpCheck() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="ip-card">
+        <h2 className="ip-title">WebRTC 检测</h2>
+        {rtc.state === 'pending' && <p className="ip-pending">正在收集候选地址…</p>}
+        {rtc.state === 'error' && <p className="ip-error">{rtc.error}</p>}
+        {rtc.state === 'ok' && rtc.candidates.length === 0 && (
+          <p className="ip-pending">没有收集到候选地址，可能是浏览器或扩展拦截了 WebRTC。</p>
+        )}
+        {rtc.state === 'ok' && rtc.candidates.length > 0 && (
+          <ul className="ip-list">
+            {rtc.candidates.map((candidate) => (
+              <li
+                className="ip-row"
+                key={`${candidate.type} ${candidate.address}:${candidate.port}`}
+              >
+                <span className="ip-host">{RTC_LABELS[candidate.type]}</span>
+                <code className="ip-value">{candidate.address}</code>
+                <span className="ip-meta">
+                  {candidate.protocol} {candidate.port}
+                </span>
+                {candidate.mdns && (
+                  <span className="ip-detail">浏览器用 mDNS 主机名隐藏了真实内网 IP</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {rtcMismatch && (
+          <p className="ip-note">
+            WebRTC 看到的公网地址与上面各服务的结果不一致，可能是双栈网络，或者 WebRTC 没有走代理。
+          </p>
+        )}
+        <p className="ip-note">
+          WebRTC 会向 STUN 服务器（stun.cloudflare.com）询问自己的公网地址。浏览器常用 mDNS 主机名代替内网 IP，扩展也可能拦截 WebRTC。
+        </p>
       </section>
 
       <p className="ip-note">
