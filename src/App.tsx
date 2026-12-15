@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import ToolPage from './components/ToolPage';
 import AppIcons from './pages/AppIcons';
+import FileTransfer from './pages/FileTransfer';
 import Home from './pages/Home';
 import MailTest from './pages/MailTest';
 import NotFound from './pages/NotFound';
@@ -16,6 +17,7 @@ export default function App() {
       <Route path="mail" element={<MailTest />} />
       <Route path="app-icons" element={<AppIcons />} />
       <Route path="tweet-media" element={<TweetMedia />} />
+      <Route path="p2p" element={<FileTransfer />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

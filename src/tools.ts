@@ -42,4 +42,10 @@ export const tweetTool: Tool = {
   summary: '粘贴推文链接，下载其中的图片和视频'
 };
 
-export const tools: Tool[] = [jsonTool, xmlTool, mailTool, iconTool, tweetTool];
+export const transferTool: Tool = {
+  path: '/p2p',
+  title: '文件互传',
+  summary: '两台设备点对点直传文件，不经过服务器'
+};
+
+export const tools: Tool[] = [jsonTool, xmlTool, mailTool, iconTool, tweetTool, transferTool];

@@ -601,3 +601,70 @@ a.brand:focus-visible,
     font-size: 14px;
   }
 }
+
+/* 文件互传 */
+.p2p-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.p2p-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.p2p-note {
+  margin: 4px 0 0;
+}
+
+.p2p-card {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.p2p-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.p2p-file {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+
+.p2p-file-info {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.p2p-card .field-block {
+  margin-bottom: 8px;
+}
+
+.p2p-card .btn {
+  margin-bottom: 12px;
+}
+
+.field-block .p2p-code {
+  min-height: 72px;
+  font: 13px/1.5 var(--mono);
+  word-break: break-all;
+}
+
+.p2p-progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0 0 12px;
+}
