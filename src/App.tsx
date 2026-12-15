@@ -4,6 +4,7 @@ import AppIcons from './pages/AppIcons';
 import Home from './pages/Home';
 import MailTest from './pages/MailTest';
 import NotFound from './pages/NotFound';
+import TweetMedia from './pages/TweetMedia';
 import { jsonTool, xmlTool } from './tools';
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
       <Route path="xml" element={<ToolPage tool={xmlTool} />} />
       <Route path="mail" element={<MailTest />} />
       <Route path="app-icons" element={<AppIcons />} />
+      <Route path="tweet-media" element={<TweetMedia />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

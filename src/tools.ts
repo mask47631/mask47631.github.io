@@ -36,4 +36,10 @@ export const iconTool: Tool = {
   summary: '上传图片，生成安卓和苹果应用图标并打包下载'
 };
 
-export const tools: Tool[] = [jsonTool, xmlTool, mailTool, iconTool];
+export const tweetTool: Tool = {
+  path: '/tweet-media',
+  title: '推文媒体下载',
+  summary: '粘贴推文链接，下载其中的图片和视频'
+};
+
+export const tools: Tool[] = [jsonTool, xmlTool, mailTool, iconTool, tweetTool];
