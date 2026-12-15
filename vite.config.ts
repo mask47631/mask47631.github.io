@@ -2,8 +2,8 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages 项目站点的路径，仓库改名或改用自定义域名时同步修改这里
-const base = '/maskg47631/';
+// 站点发布在根路径（mask47631.github.io 用户站点）；改成项目站点时改为 '/仓库名/'
+const base = '/';
 
 // GitHub Pages 对未知路径返回 404.html，这里把原路径带回首页，由应用还原后显示对应页面
 function githubPagesFallback(): Plugin {
