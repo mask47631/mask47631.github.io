@@ -748,6 +748,19 @@ a.brand:focus-visible,
   list-style: none;
 }
 
+.ip-sources {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.ip-source-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .ip-row,
 .ip-group {
   display: grid;
@@ -816,6 +829,12 @@ a.brand:focus-visible,
   font-weight: 600;
 }
 
+.ip-tag.is-on {
+  border-color: var(--fg);
+  color: var(--fg);
+  font-weight: 600;
+}
+
 .ip-meta {
   grid-column: 2;
   justify-self: end;
@@ -836,8 +855,8 @@ a.brand:focus-visible,
   color: var(--muted);
 }
 
-.ip-card > .ip-error,
-.ip-card > .ip-pending {
+.ip-source > .ip-error,
+.ip-source > .ip-pending {
   margin: 0;
 }
 
@@ -852,28 +871,34 @@ a.brand:focus-visible,
 }
 
 @media (min-width: 640px) {
-  .ip-row {
+  /* 标签在左、内容在右的宽屏排版，只用于各服务结果和 WebRTC 候选地址 */
+  .ip-table .ip-row {
     grid-template-columns: 180px 1fr auto;
   }
 
-  .ip-host {
+  .ip-table .ip-host {
     grid-column: 1;
   }
 
-  .ip-row .ip-value {
+  .ip-table .ip-row .ip-value {
     grid-column: 2;
   }
 
-  .ip-row .ip-detail,
-  .ip-row .ip-error,
-  .ip-row .ip-pending,
-  .ip-row .ip-text,
-  .ip-row .ip-tags {
+  .ip-table .ip-row .ip-detail,
+  .ip-table .ip-row .ip-error,
+  .ip-table .ip-row .ip-pending {
     grid-column: 2 / -1;
   }
 
-  .ip-meta {
+  .ip-table .ip-meta {
     grid-column: 3;
+  }
+}
+
+@media (min-width: 768px) {
+  .ip-sources {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
   }
 }
 

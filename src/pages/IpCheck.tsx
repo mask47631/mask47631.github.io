@@ -5,11 +5,14 @@ import { copyText } from '../lib/clipboard';
 import {
   detect,
   fetchQuality,
+  fetchRisk,
   groupByIp,
   IP_SERVICES,
   networkTypeLabel,
+  type Check,
   type IpQuality,
-  type IpResult
+  type IpResult,
+  type IpRisk
 } from '../lib/ip';
 import { gatherCandidates, type RtcCandidate } from '../lib/rtc';
 
@@ -18,6 +21,12 @@ type CopyState = '' | 'ok' | 'error';
 type QualityState = {
   state: 'pending' | 'ok' | 'error';
   quality: IpQuality | null;
+  error: string;
+};
+
+type RiskState = {
+  state: 'pending' | 'ok' | 'error';
+  risk: IpRisk | null;
   error: string;
 };
 
@@ -33,6 +42,8 @@ const RTC_LABELS: Record<RtcCandidate['type'], string> = {
   relay: '中继地址'
 };
 
+const STATE_WORDS: Record<Check['state'], string> = { yes: '是', no: '否', unknown: '未知' };
+
 function emptyResults(): IpResult[] {
   return IP_SERVICES.map((service) => ({
     id: service.id,
@@ -45,11 +56,45 @@ function emptyResults(): IpResult[] {
   }));
 }
 
+function errorText(cause: unknown): string {
+  return cause instanceof Error ? cause.message : '查询失败';
+}
+
+function ownerText(company: string, asn: string): string {
+  return [company, asn].filter(Boolean).join(' · ') || '未知';
+}
+
+/** 风险检查的汇总：命中的项目，或者全部未命中 */
+function riskText(checks: Check[]): string {
+  const hits = checks.filter((check) => check.state === 'yes').map((check) => check.label);
+  if (hits.length > 0) return `命中 ${hits.length} 项：${hits.join('、')}。`;
+  const unknown = checks.filter((check) => check.state === 'unknown').length;
+  if (unknown > 0) return `${checks.length - unknown} 项检查未命中，${unknown} 项未知。`;
+  return `${checks.length} 项检查全部未命中。`;
+}
+
+function Tags({ checks, risk = false }: { checks: Check[]; risk?: boolean }) {
+  return (
+    <ul className="ip-tags">
+      {checks.map((check) => {
+        // 风险项命中标红，地址类型命中只做强调
+        const on = check.state === 'yes' ? (risk ? ' is-hit' : ' is-on') : '';
+        return (
+          <li className={`ip-tag${on}`} key={check.label}>
+            {check.label} {STATE_WORDS[check.state]}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function IpCheck() {
   usePageTitle('IP 检测');
 
   const [results, setResults] = useState<IpResult[]>(emptyResults);
   const [quality, setQuality] = useState<QualityState>({ state: 'pending', quality: null, error: '' });
+  const [risk, setRisk] = useState<RiskState>({ state: 'pending', risk: null, error: '' });
   const [rtc, setRtc] = useState<RtcState>({ state: 'pending', candidates: [], error: '' });
   const [running, setRunning] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>('');
@@ -64,10 +109,33 @@ export default function IpCheck() {
     setCopyState('');
     setResults(emptyResults());
     setQuality({ state: 'pending', quality: null, error: '' });
+    setRisk({ state: 'pending', risk: null, error: '' });
     setRtc({ state: 'pending', candidates: [], error: '' });
 
-    await Promise.all([
-      ...IP_SERVICES.map(async (service) => {
+    // 不依赖出口 IP 的查询先并行发出
+    const others = Promise.all([
+      fetchQuality(current.signal).then(
+        (result) => {
+          if (!current.signal.aborted) setQuality({ state: 'ok', quality: result, error: '' });
+        },
+        (cause: unknown) => {
+          if (current.signal.aborted) return;
+          setQuality({ state: 'error', quality: null, error: errorText(cause) });
+        }
+      ),
+      gatherCandidates(current.signal).then(
+        (candidates) => {
+          if (!current.signal.aborted) setRtc({ state: 'ok', candidates, error: '' });
+        },
+        (cause: unknown) => {
+          if (current.signal.aborted) return;
+          setRtc({ state: 'error', candidates: [], error: errorText(cause) });
+        }
+      )
+    ]);
+
+    const settled = await Promise.all(
+      IP_SERVICES.map(async (service) => {
         const patch = await detect(service, current.signal).then(
           (info) => ({ ...info, state: 'ok' as const, error: '' }),
           (cause: unknown) => ({
@@ -78,38 +146,31 @@ export default function IpCheck() {
             error: cause instanceof Error ? cause.message : '检测失败'
           })
         );
-        if (current.signal.aborted) return;
-        setResults((previous) =>
-          previous.map((item) => (item.id === service.id ? { ...item, ...patch } : item))
-        );
-      }),
-      fetchQuality(current.signal).then(
+        const result: IpResult = { id: service.id, host: service.host, ...patch };
+        if (!current.signal.aborted) {
+          setResults((previous) => previous.map((item) => (item.id === service.id ? result : item)));
+        }
+        return result;
+      })
+    );
+
+    // ip.net.coffee 的接口要按 IP 查询，等各服务的结果出来后再查返回数最多的那个
+    const primary = groupByIp(settled)[0];
+    if (!primary) {
+      if (!current.signal.aborted) setRisk({ state: 'error', risk: null, error: '没有查询到出口 IP' });
+    } else {
+      await fetchRisk(primary.ip, current.signal).then(
         (result) => {
-          if (!current.signal.aborted) setQuality({ state: 'ok', quality: result, error: '' });
+          if (!current.signal.aborted) setRisk({ state: 'ok', risk: result, error: '' });
         },
         (cause: unknown) => {
           if (current.signal.aborted) return;
-          setQuality({
-            state: 'error',
-            quality: null,
-            error: cause instanceof Error ? cause.message : '查询失败'
-          });
+          setRisk({ state: 'error', risk: null, error: errorText(cause) });
         }
-      ),
-      gatherCandidates(current.signal).then(
-        (candidates) => {
-          if (!current.signal.aborted) setRtc({ state: 'ok', candidates, error: '' });
-        },
-        (cause: unknown) => {
-          if (current.signal.aborted) return;
-          setRtc({
-            state: 'error',
-            candidates: [],
-            error: cause instanceof Error ? cause.message : '检测失败'
-          });
-        }
-      )
-    ]);
+      );
+    }
+
+    await others;
     if (!current.signal.aborted) setRunning(false);
   }
 
@@ -141,8 +202,7 @@ export default function IpCheck() {
       (candidate) => candidate.type === 'srflx' && !groups.some((group) => group.ip === candidate.address)
     );
   const item = quality.quality;
-  const hits = item ? item.checks.filter((check) => check.hit).map((check) => check.label) : [];
-  const owner = item ? [item.company, item.asn].filter(Boolean).join(' · ') || '未知' : '';
+  const riskItem = risk.risk;
 
   let status = { text: '', kind: '' as '' | 'ok' | 'error' };
   if (pending > 0) {
@@ -207,7 +267,7 @@ export default function IpCheck() {
 
       <section className="ip-card">
         <h2 className="ip-title">各服务结果</h2>
-        <ul className="ip-list">
+        <ul className="ip-list ip-table">
           {results.map((result) => (
             <li className="ip-row" key={result.id}>
               <span className="ip-host">{result.host}</span>
@@ -225,40 +285,88 @@ export default function IpCheck() {
 
       <section className="ip-card">
         <h2 className="ip-title">IP 质量与网络类型</h2>
-        {quality.state === 'pending' && <p className="ip-pending">正在查询…</p>}
-        {quality.state === 'error' && <p className="ip-error">{quality.error}</p>}
-        {quality.state === 'ok' && item && (
-          <ul className="ip-list">
-            <li className="ip-row">
-              <span className="ip-host">网络类型</span>
-              <span className="ip-text">
-                {item.networkType ? networkTypeLabel(item.networkType) : '未知'}
-              </span>
-              {item.anycast && <span className="ip-detail">任播地址</span>}
-            </li>
-            <li className="ip-row">
-              <span className="ip-host">所属网络</span>
-              <span className="ip-text">{owner}</span>
-            </li>
-            <li className="ip-row">
-              <span className="ip-host">风险检查</span>
-              <ul className="ip-tags">
-                {item.checks.map((check) => (
-                  <li className={check.hit ? 'ip-tag is-hit' : 'ip-tag'} key={check.label}>
-                    {check.label} {check.hit ? '是' : '否'}
-                  </li>
-                ))}
+        <div className="ip-sources">
+          <div className="ip-source">
+            <h3 className="ip-source-title">ipregistry</h3>
+            {quality.state === 'pending' && <p className="ip-pending">正在查询…</p>}
+            {quality.state === 'error' && <p className="ip-error">{quality.error}</p>}
+            {quality.state === 'ok' && item && (
+              <ul className="ip-list">
+                <li className="ip-row">
+                  <span className="ip-host">网络类型</span>
+                  <span className="ip-text">
+                    {item.networkType ? networkTypeLabel(item.networkType) : '未知'}
+                  </span>
+                  {item.anycast && <span className="ip-detail">任播地址</span>}
+                </li>
+                <li className="ip-row">
+                  <span className="ip-host">所属网络</span>
+                  <span className="ip-text">{ownerText(item.company, item.asn)}</span>
+                </li>
+                <li className="ip-row">
+                  <span className="ip-host">风险检查</span>
+                  <Tags checks={item.checks} risk />
+                  <span
+                    className={item.checks.some((check) => check.state === 'yes') ? 'ip-detail is-hit' : 'ip-detail'}
+                  >
+                    {riskText(item.checks)}
+                  </span>
+                </li>
               </ul>
-              <span className={hits.length > 0 ? 'ip-detail is-hit' : 'ip-detail'}>
-                {hits.length > 0
-                  ? `命中 ${hits.length} 项：${hits.join('、')}。`
-                  : `${item.checks.length} 项检查全部未命中。`}
-              </span>
-            </li>
-          </ul>
-        )}
+            )}
+          </div>
+
+          <div className="ip-source">
+            <h3 className="ip-source-title">ip.net.coffee</h3>
+            {risk.state === 'pending' && <p className="ip-pending">正在查询…</p>}
+            {risk.state === 'error' && <p className="ip-error">{risk.error}</p>}
+            {risk.state === 'ok' && riskItem && (
+              <ul className="ip-list">
+                <li className="ip-row">
+                  <span className="ip-host">查询的 IP</span>
+                  <code className="ip-value">{riskItem.ip}</code>
+                </li>
+                <li className="ip-row">
+                  <span className="ip-host">网络类型</span>
+                  <span className="ip-text">
+                    {riskItem.networkType ? networkTypeLabel(riskItem.networkType) : '未知'}
+                  </span>
+                </li>
+                <li className="ip-row">
+                  <span className="ip-host">所属网络</span>
+                  <span className="ip-text">{ownerText(riskItem.company, riskItem.asn)}</span>
+                  {riskItem.detail && <span className="ip-detail">{riskItem.detail}</span>}
+                </li>
+                <li className="ip-row">
+                  <span className="ip-host">地址类型</span>
+                  <Tags checks={riskItem.types} />
+                </li>
+                <li className="ip-row">
+                  <span className="ip-host">风险检查</span>
+                  <Tags checks={riskItem.risks} risk />
+                  <span
+                    className={
+                      riskItem.risks.some((check) => check.state === 'yes') ? 'ip-detail is-hit' : 'ip-detail'
+                    }
+                  >
+                    {riskText(riskItem.risks)}
+                  </span>
+                </li>
+                {riskItem.trustScore !== null && (
+                  <li className="ip-row">
+                    <span className="ip-host">信任分</span>
+                    <span className="ip-text">{riskItem.trustScore}</span>
+                    {riskItem.abuserScore && (
+                      <span className="ip-detail">滥用评分 {riskItem.abuserScore}</span>
+                    )}
+                  </li>
+                )}
+              </ul>
+            )}
+          </div>
+        </div>
         <p className="ip-note">
-          数据来自 ipregistry 的公开试用 key，额度由所有使用者共用，可能被限流。这些标记是第三方数据库的判断，不是权威结论。
+          数据来自 ipregistry 的公开试用 key 和 ip.net.coffee 的内部接口，两者都可能被限流。这些标记是第三方数据库的判断，不是权威结论。ip.net.coffee 按出口 IP 查询，各服务结果不一致时只查返回数最多的那个。
         </p>
       </section>
 
@@ -270,7 +378,7 @@ export default function IpCheck() {
           <p className="ip-pending">没有收集到候选地址，可能是浏览器或扩展拦截了 WebRTC。</p>
         )}
         {rtc.state === 'ok' && rtc.candidates.length > 0 && (
-          <ul className="ip-list">
+          <ul className="ip-list ip-table">
             {rtc.candidates.map((candidate) => (
               <li
                 className="ip-row"

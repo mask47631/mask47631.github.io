@@ -240,6 +240,19 @@ export function groupByIp(results: IpResult[]): IpGroup[] {
 
 // ---------- IP 质量与网络类型 ----------
 
+export type CheckState = 'yes' | 'no' | 'unknown';
+
+export type Check = {
+  label: string;
+  state: CheckState;
+};
+
+function flag(value: unknown): CheckState {
+  if (value === true) return 'yes';
+  if (value === false) return 'no';
+  return 'unknown';
+}
+
 export type IpQuality = {
   ip: string;
   /** 网络类型原始值，如 isp、hosting */
@@ -247,8 +260,8 @@ export type IpQuality = {
   company: string;
   asn: string;
   anycast: boolean;
-  /** 风险检查，hit 为 true 表示命中 */
-  checks: { label: string; hit: boolean }[];
+  /** 风险检查 */
+  checks: Check[];
 };
 
 // ipregistry 的公开试用 key，额度由所有使用者共用，可能被限流
@@ -298,7 +311,7 @@ function parseQuality(body: string): IpQuality {
     company: text(company.name),
     asn: asn ? `AS${asn}` : '',
     anycast: connection.is_anycast === true,
-    checks: SECURITY_CHECKS.map(([key, label]) => ({ label, hit: security[key] === true }))
+    checks: SECURITY_CHECKS.map(([key, label]) => ({ label, state: flag(security[key]) }))
   };
 }
 
@@ -306,4 +319,71 @@ function parseQuality(body: string): IpQuality {
 export async function fetchQuality(signal: AbortSignal): Promise<IpQuality> {
   const { body } = await request(QUALITY_URL, signal);
   return parseQuality(body);
+}
+
+// ---------- ip.net.coffee 的 IP 风险接口 ----------
+
+export type IpRisk = {
+  /** 查询用的 IP；接口返回的 ip 字段可能是同网段的另一个地址，不能当成访问者的 IP */
+  ip: string;
+  networkType: string;
+  company: string;
+  asn: string;
+  /** 数据中心、反向解析域名、RPKI 状态等附加信息 */
+  detail: string;
+  /** 地址类型：住宅、机房、广播 IP、移动网络 */
+  types: Check[];
+  /** 风险检查：VPN、代理、Tor、爬虫、滥用 */
+  risks: Check[];
+  /** 信任分，接口没给则为 null */
+  trustScore: number | null;
+  /** 滥用评分原文，如 "0 (Very Low)" */
+  abuserScore: string;
+};
+
+// ip.net.coffee 网站内部接口，没有公开文档和限额说明
+const RISK_URL = 'https://ip.net.coffee/api/iprisk';
+
+const RISK_TYPES: [string, string][] = [
+  ['isResidential', '住宅'],
+  ['is_datacenter', '机房'],
+  ['isBroadcast', '广播 IP'],
+  ['is_mobile', '移动网络']
+];
+
+const RISK_CHECKS: [string, string][] = [
+  ['is_vpn', 'VPN'],
+  ['is_proxy', '代理'],
+  ['is_tor', 'Tor'],
+  ['is_crawler', '爬虫'],
+  ['is_abuser', '滥用']
+];
+
+function parseRisk(body: string, ip: string): IpRisk {
+  const data = json(body);
+  const asn = text(data.asn);
+  const score = data.trust_score;
+  return {
+    ip,
+    networkType: text(data.company_type),
+    company: text(data.company_name),
+    asn: asn ? `AS${asn}` : '',
+    detail: [
+      data.datacenter_name ? `数据中心 ${text(data.datacenter_name)}` : '',
+      data.rdns ? `rdns ${text(data.rdns)}` : '',
+      data.rpki_status ? `RPKI ${text(data.rpki_status)}` : ''
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    types: RISK_TYPES.map(([key, label]) => ({ label, state: flag(data[key]) })),
+    risks: RISK_CHECKS.map(([key, label]) => ({ label, state: flag(data[key]) })),
+    trustScore: typeof score === 'number' && Number.isFinite(score) ? score : null,
+    abuserScore: text(data.abuser_score)
+  };
+}
+
+/** 按 IP 查询网络类型、地址类型和风险标记 */
+export async function fetchRisk(ip: string, signal: AbortSignal): Promise<IpRisk> {
+  const { body } = await request(`${RISK_URL}/${encodeURIComponent(ip)}`, signal);
+  return parseRisk(body, ip);
 }
