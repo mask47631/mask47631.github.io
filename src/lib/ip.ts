@@ -183,11 +183,8 @@ export const IP_SERVICES: IpService[] = [
 
 class HttpError extends Error {}
 
-/** 向单个服务查询出口 IP；超时或出错时抛出带中文说明的异常 */
-export async function detect(
-  target: IpService,
-  signal: AbortSignal
-): Promise<IpInfo & { elapsed: number }> {
+/** 请求一个地址；超时或出错时抛出带中文说明的异常 */
+async function request(url: string, signal: AbortSignal): Promise<{ body: string; elapsed: number }> {
   const started = performance.now();
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT);
@@ -196,7 +193,7 @@ export async function detect(
 
   let body: string;
   try {
-    const response = await fetch(target.url, { signal: controller.signal, cache: 'no-store' });
+    const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
     if (!response.ok) {
       const message =
         response.status === 429 ? '请求太频繁，请稍后再试' : `请求失败（错误码 ${response.status}）`;
@@ -213,7 +210,16 @@ export async function detect(
     signal.removeEventListener('abort', cancel);
   }
 
-  return { ...target.parse(body), elapsed: Math.round(performance.now() - started) };
+  return { body, elapsed: Math.round(performance.now() - started) };
+}
+
+/** 向单个服务查询出口 IP */
+export async function detect(
+  target: IpService,
+  signal: AbortSignal
+): Promise<IpInfo & { elapsed: number }> {
+  const { body, elapsed } = await request(target.url, signal);
+  return { ...target.parse(body), elapsed };
 }
 
 /** 按 IP 归并成功的结果，返回数最多的排在最前面 */
@@ -230,4 +236,74 @@ export function groupByIp(results: IpResult[]): IpGroup[] {
     }
   }
   return [...groups.values()].sort((a, b) => b.hosts.length - a.hosts.length);
+}
+
+// ---------- IP 质量与网络类型 ----------
+
+export type IpQuality = {
+  ip: string;
+  /** 网络类型原始值，如 isp、hosting */
+  networkType: string;
+  company: string;
+  asn: string;
+  anycast: boolean;
+  /** 风险检查，hit 为 true 表示命中 */
+  checks: { label: string; hit: boolean }[];
+};
+
+// ipregistry 的公开试用 key，额度由所有使用者共用，可能被限流
+const QUALITY_URL = 'https://api.ipregistry.co/?key=tryout';
+
+const NETWORK_TYPES: Record<string, string> = {
+  isp: '运营商（ISP）',
+  hosting: '机房 / 托管',
+  business: '企业',
+  education: '教育',
+  government: '政府'
+};
+
+const SECURITY_CHECKS: [string, string][] = [
+  ['is_vpn', 'VPN'],
+  ['is_proxy', '代理'],
+  ['is_residential_proxy', '住宅代理'],
+  ['is_tor', 'Tor'],
+  ['is_tor_exit', 'Tor 出口'],
+  ['is_relay', '隐私中继'],
+  ['is_cloud_provider', '云服务商'],
+  ['is_anonymous', '匿名'],
+  ['is_abuser', '滥用'],
+  ['is_attacker', '攻击'],
+  ['is_threat', '威胁'],
+  ['is_bogon', '未分配地址']
+];
+
+/** 把网络类型换成中文说明，没有对应词时原样返回 */
+export function networkTypeLabel(type: string): string {
+  const value = type.trim();
+  return NETWORK_TYPES[value.toLowerCase()] ?? value;
+}
+
+function parseQuality(body: string): IpQuality {
+  const data = json(body);
+  // 缺少安全字段时不能当成"全部未命中"
+  if (!data.security || typeof data.security !== 'object') throw new Error('服务没有返回质量信息');
+
+  const company = record(data.company);
+  const connection = record(data.connection);
+  const security = record(data.security);
+  const asn = text(connection.asn);
+  return {
+    ip: ipOf(data.ip),
+    networkType: text(company.type) || text(connection.type),
+    company: text(company.name),
+    asn: asn ? `AS${asn}` : '',
+    anycast: connection.is_anycast === true,
+    checks: SECURITY_CHECKS.map(([key, label]) => ({ label, hit: security[key] === true }))
+  };
+}
+
+/** 查询出口 IP 的网络类型和风险标记 */
+export async function fetchQuality(signal: AbortSignal): Promise<IpQuality> {
+  const { body } = await request(QUALITY_URL, signal);
+  return parseQuality(body);
 }

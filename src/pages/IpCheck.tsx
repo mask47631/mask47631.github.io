@@ -2,10 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import Layout from '../components/Layout';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { copyText } from '../lib/clipboard';
-import { detect, groupByIp, IP_SERVICES, type IpResult } from '../lib/ip';
+import {
+  detect,
+  fetchQuality,
+  groupByIp,
+  IP_SERVICES,
+  networkTypeLabel,
+  type IpQuality,
+  type IpResult
+} from '../lib/ip';
 import { gatherCandidates, type RtcCandidate } from '../lib/rtc';
 
 type CopyState = '' | 'ok' | 'error';
+
+type QualityState = {
+  state: 'pending' | 'ok' | 'error';
+  quality: IpQuality | null;
+  error: string;
+};
 
 type RtcState = {
   state: 'pending' | 'ok' | 'error';
@@ -35,6 +49,7 @@ export default function IpCheck() {
   usePageTitle('IP 检测');
 
   const [results, setResults] = useState<IpResult[]>(emptyResults);
+  const [quality, setQuality] = useState<QualityState>({ state: 'pending', quality: null, error: '' });
   const [rtc, setRtc] = useState<RtcState>({ state: 'pending', candidates: [], error: '' });
   const [running, setRunning] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>('');
@@ -48,6 +63,7 @@ export default function IpCheck() {
     setRunning(true);
     setCopyState('');
     setResults(emptyResults());
+    setQuality({ state: 'pending', quality: null, error: '' });
     setRtc({ state: 'pending', candidates: [], error: '' });
 
     await Promise.all([
@@ -67,6 +83,19 @@ export default function IpCheck() {
           previous.map((item) => (item.id === service.id ? { ...item, ...patch } : item))
         );
       }),
+      fetchQuality(current.signal).then(
+        (result) => {
+          if (!current.signal.aborted) setQuality({ state: 'ok', quality: result, error: '' });
+        },
+        (cause: unknown) => {
+          if (current.signal.aborted) return;
+          setQuality({
+            state: 'error',
+            quality: null,
+            error: cause instanceof Error ? cause.message : '查询失败'
+          });
+        }
+      ),
       gatherCandidates(current.signal).then(
         (candidates) => {
           if (!current.signal.aborted) setRtc({ state: 'ok', candidates, error: '' });
@@ -111,6 +140,9 @@ export default function IpCheck() {
     rtc.candidates.some(
       (candidate) => candidate.type === 'srflx' && !groups.some((group) => group.ip === candidate.address)
     );
+  const item = quality.quality;
+  const hits = item ? item.checks.filter((check) => check.hit).map((check) => check.label) : [];
+  const owner = item ? [item.company, item.asn].filter(Boolean).join(' · ') || '未知' : '';
 
   let status = { text: '', kind: '' as '' | 'ok' | 'error' };
   if (pending > 0) {
@@ -127,7 +159,7 @@ export default function IpCheck() {
     <Layout>
       <h1 className="page-title">IP 检测</h1>
       <p className="lead">
-        向多个外部服务查询你当前的出口 IP，并对比它们各自看到的结果，同时用 WebRTC 收集本机地址。请求由浏览器直接发往这些服务，本页面不保存任何数据。
+        向多个外部服务查询你当前的出口 IP，并对比它们各自看到的结果，同时查询网络类型与风险标记、用 WebRTC 收集本机地址。请求由浏览器直接发往这些服务，本页面不保存任何数据。
       </p>
 
       <div className="toolbar">
@@ -189,6 +221,45 @@ export default function IpCheck() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="ip-card">
+        <h2 className="ip-title">IP 质量与网络类型</h2>
+        {quality.state === 'pending' && <p className="ip-pending">正在查询…</p>}
+        {quality.state === 'error' && <p className="ip-error">{quality.error}</p>}
+        {quality.state === 'ok' && item && (
+          <ul className="ip-list">
+            <li className="ip-row">
+              <span className="ip-host">网络类型</span>
+              <span className="ip-text">
+                {item.networkType ? networkTypeLabel(item.networkType) : '未知'}
+              </span>
+              {item.anycast && <span className="ip-detail">任播地址</span>}
+            </li>
+            <li className="ip-row">
+              <span className="ip-host">所属网络</span>
+              <span className="ip-text">{owner}</span>
+            </li>
+            <li className="ip-row">
+              <span className="ip-host">风险检查</span>
+              <ul className="ip-tags">
+                {item.checks.map((check) => (
+                  <li className={check.hit ? 'ip-tag is-hit' : 'ip-tag'} key={check.label}>
+                    {check.label} {check.hit ? '是' : '否'}
+                  </li>
+                ))}
+              </ul>
+              <span className={hits.length > 0 ? 'ip-detail is-hit' : 'ip-detail'}>
+                {hits.length > 0
+                  ? `命中 ${hits.length} 项：${hits.join('、')}。`
+                  : `${item.checks.length} 项检查全部未命中。`}
+              </span>
+            </li>
+          </ul>
+        )}
+        <p className="ip-note">
+          数据来自 ipregistry 的公开试用 key，额度由所有使用者共用，可能被限流。这些标记是第三方数据库的判断，不是权威结论。
+        </p>
       </section>
 
       <section className="ip-card">

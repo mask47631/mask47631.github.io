@@ -783,6 +783,39 @@ a.brand:focus-visible,
   overflow-wrap: anywhere;
 }
 
+.ip-detail.is-hit {
+  color: var(--error);
+}
+
+.ip-text {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ip-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ip-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ip-tag.is-hit {
+  border-color: var(--error);
+  color: var(--error);
+  font-weight: 600;
+}
+
 .ip-meta {
   grid-column: 2;
   justify-self: end;
@@ -833,7 +866,9 @@ a.brand:focus-visible,
 
   .ip-row .ip-detail,
   .ip-row .ip-error,
-  .ip-row .ip-pending {
+  .ip-row .ip-pending,
+  .ip-row .ip-text,
+  .ip-row .ip-tags {
     grid-column: 2 / -1;
   }
 

@@ -57,7 +57,7 @@ export const timeTool: Tool = {
 export const ipTool: Tool = {
   path: '/ip',
   title: 'IP 检测',
-  summary: '向多个外部服务查询当前的出口 IP 并对比结果'
+  summary: '查询出口 IP、网络类型与风险标记，并对比各服务的结果'
 };
 
 export const shellTool: Tool = {
