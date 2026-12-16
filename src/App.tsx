@@ -8,6 +8,7 @@ import Home from './pages/Home';
 import IpCheck from './pages/IpCheck';
 import MailTest from './pages/MailTest';
 import NotFound from './pages/NotFound';
+import PixelArt from './pages/PixelArt';
 import Timestamp from './pages/Timestamp';
 import TweetMedia from './pages/TweetMedia';
 import { jsonTool, xmlTool } from './tools';
@@ -23,6 +24,7 @@ export default function App() {
       <Route path="xml" element={<ToolPage tool={xmlTool} />} />
       <Route path="mail" element={<MailTest />} />
       <Route path="app-icons" element={<AppIcons />} />
+      <Route path="pixel" element={<PixelArt />} />
       <Route path="tweet-media" element={<TweetMedia />} />
       <Route path="p2p" element={<FileTransfer />} />
       <Route path="timestamp" element={<Timestamp />} />

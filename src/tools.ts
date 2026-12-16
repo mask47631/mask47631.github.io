@@ -36,6 +36,12 @@ export const iconTool: Tool = {
   summary: '上传图片，生成安卓和苹果应用图标并打包下载'
 };
 
+export const pixelTool: Tool = {
+  path: '/pixel',
+  title: '像素画',
+  summary: '在网格上逐格作画，或上传图片自动像素化'
+};
+
 export const tweetTool: Tool = {
   path: '/tweet-media',
   title: '推文媒体下载',
@@ -79,6 +85,7 @@ export const tools: Tool[] = [
   ipTool,
   mailTool,
   iconTool,
+  pixelTool,
   tweetTool,
   transferTool,
   shellTool,

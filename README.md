@@ -1,2 +1,212 @@
-# maskg47631
-AllInOne
+# Mask47631 网页工具箱
+
+纯前端网页工具箱：JSON、XML、时间戳、IP 检测、Web Shell 等小工具，打开即用，数据只在浏览器本地处理。
+
+在线使用：<https://mask47631.github.io/>
+
+## 工具一览
+
+| 工具 | 路径 | 说明 | 联网 |
+| --- | --- | --- | --- |
+| JSON 工具 | `/json` | 格式化、压缩、校验，保留超长整数的原始字面量 | 否 |
+| XML 工具 | `/xml` | 格式化、压缩、校验，保留 XML 声明与 DOCTYPE | 否 |
+| 时间戳工具 | `/timestamp` | 时间戳与日期时间互转，秒/毫秒自动判断 | 否 |
+| IP 检测 | `/ip` | 并列对比多个服务的出口 IP，查询网络类型与风险标记，并做 WebRTC 检测 | 是 |
+| 邮箱服务器测试 | `/mail` | 填写 SMTP 信息，生成测试邮件命令 | 否 |
+| App 图标生成 | `/app-icons` | 上传一张图片，生成安卓和苹果应用图标并打包下载 | 否 |
+| 像素画 | `/pixel` | 在网格上逐格作画，或上传图片自动像素化 | 否 |
+| 推文媒体下载 | `/tweet-media` | 粘贴推文链接，下载其中的图片和视频 | 是 |
+| 文件互传 | `/p2p` | 两台设备点对点直传文件，不经过服务器 | 默认否 |
+| Web Shell | `/shell` | 在浏览器里连接 SSH 服务器：终端、SFTP | 需本机网关 |
+| HTTP / WS 调试 | `/api` | 发送 GET、POST 等请求和测试 WebSocket | 是 |
+
+### JSON / XML 工具
+
+- 格式化、压缩、校验，缩进可选 2 空格、4 空格或 Tab，结果可一键复制。
+- JSON 格式化用自写的解析器重排，不经过 `JSON.parse` 重新序列化，超长整数不会丢精度；出错时提示到第几行第几列。
+- XML 保留声明和 DOCTYPE，含内联文本的元素不会被拆行。
+
+### 时间戳工具
+
+- 实时显示当前时间（秒、毫秒、本地时间、时区偏移）。
+- 时间戳转时间：单位可选自动、秒、毫秒，输出本地时间、ISO UTC、星期和相对时间。
+- 时间转时间戳：按浏览器所在时区解析，拒绝 `2026-02-30` 这类被自动顺延的日期。
+
+### IP 检测
+
+- 同时请求 12 个出口 IP 服务（ipify、ipinfo、ipwho.is、geojs、Cloudflare、icanhazip、AWS、seeip、ident.me、ip.sb、db-ip、ipip.net），按 IP 分组对比；结果不一致时提示可能是双栈、代理或分流。
+- IP 质量：网络类型、公司、ASN、任播与风险标记（VPN、代理、Tor、机房、滥用等）。
+- IP 风险：地址类型、数据中心、rdns、RPKI 状态、信任分与滥用评分。
+- WebRTC 检测：列出本地地址、经 STUN 的公网地址和中继地址，与出口 IP 不一致时给出提示。
+- 请求由浏览器直接发往这些服务，没有自建代理，页面不保存任何数据。第三方标记只是数据库判断，不是权威结论。
+
+### 邮箱服务器测试
+
+- 页面不联网发信，只根据表单生成可以在本地终端运行的命令：`swaks`、Python `smtplib`、`curl`、PowerShell `Send-MailMessage`，以及连通性检查命令（`nc` / `openssl s_client`）。
+- 没有密码输入框，密码不会出现在页面和命令里，由命令运行时交互输入。
+
+### App 图标生成
+
+- 图片只在浏览器本地用 Canvas 处理，不会上传。
+- 产物：iOS 全套 `Icon-App-*.png`（不带透明通道）、Android 各密度的 `ic_launcher`、`ic_launcher_round`、自适应图标前景与背景、`playstore-icon.png` 及自适应图标 XML，打包为 `app-icons.zip`。
+- 可选背景色填充透明区域；原图小于 1024×1024 时会给出提示。
+
+### 像素画
+
+- 画布默认 32×32 格，边长可改成 1 到 128 格之间的任意整数；改尺寸时保留左上角已有的内容。
+- 画笔、橡皮、填充、吸管四种工具，笔刷 1 到 8 格；16 色调色板加自定义取色；可撤销、重做、清空。
+- 上传图片后按原图比例取样成像素画，拖动「像素大小」可以调整粗细：每个像素块取原图对应区域的平均色，透明区域保持透明。
+- 导出 PNG 或 SVG，可选 1、4、8、16 倍：PNG 每格放大成整数倍方块；SVG 是矢量图，同一行里连续的同色格子合并成矩形，放大不糊。
+
+### 推文媒体下载
+
+- 推文数据通过 FxTwitter 公开接口（`api.fxtwitter.com`）获取，媒体文件直接从 X 的 `twimg.com` 域名加载和下载，没有自建代理。
+- 媒体地址和原推文链接都做了域名白名单校验，只接受 `https`。
+- 下载失败时改为在新标签页打开原文件，可自行另存。
+
+### 文件互传
+
+- 基于 WebRTC 数据通道，文件在两台设备之间直连传输并加密，不经过任何服务器。
+- 没有信令服务器：一方生成“连接码”，另一方粘贴后生成“应答码”，靠手动复制粘贴交换。
+- 默认不连接任何外部服务，只适合同一局域网；勾选“跨网络传输”后才会用 Cloudflare 的 STUN 收集公网地址，文件本身仍不经过它。
+- 传输按块发送并校验字节数，接收不完整会报错。
+
+### Web Shell
+
+浏览器不能直接连接 SSH，需要在本机运行一个网关程序：页面通过 WebSocket 连到网关，网关再连 SSH 服务器。
+
+- 多标签页会话、断线重连；终端支持字号与配色调整、查找、复制粘贴、清屏、全选、导出记录、全屏。
+- 认证方式：密码、私钥（可带口令）、网关机器的 SSH 代理、键盘交互。
+- 主机密钥校验：首次连接展示指纹，可选择记住；指纹变化时警告可能被冒充。
+- SFTP：浏览目录，上传文件或文件夹（支持拖入），下载，在线编辑 UTF-8 文本，新建文件夹，重命名，改权限，递归删除。
+- 服务器分组管理、搜索；内置 18 条常用命令，可增删改和调整顺序。
+- 配置可导入导出；勾选“记住凭据”时用主密码加密后保存在本机。
+
+### HTTP / WS 调试
+
+- HTTP：GET、POST、PUT、PATCH、DELETE、HEAD、OPTIONS；请求体支持 JSON、表单、multipart、原始文本、二进制；认证支持 Basic、Bearer、API Key。
+- 全局变量 `{{变量名}}` 可在地址、参数、请求头、请求体、认证和 WebSocket 地址中引用。
+- 响应可预览、复制、下载，图片可直接查看，JSON / XML 可格式化；可一键生成 cURL 命令。
+- WebSocket：子协议、连接后自动发送、心跳、自动重连、消息记录与日志导出。
+- 请求和连接都由浏览器直接发出，没有代理，受 CORS、禁止请求头、混合内容等浏览器限制；遇到限制时改用生成的 cURL 在终端执行。
+
+## Web Shell 网关
+
+### 下载
+
+页面 `/shell` 内有下载按钮，也可以直接从 [GitHub Releases](https://github.com/mask47631/mask47631.github.io/releases/latest) 下载：
+
+| 系统 | 文件 |
+| --- | --- |
+| Windows | `webshell-gateway-win32-x64.exe` |
+| macOS（Apple 芯片） | `webshell-gateway-darwin-arm64` |
+| macOS（Intel） | `webshell-gateway-darwin-x64` |
+| Linux | `webshell-gateway-linux-x64` |
+
+可执行文件已内嵌前端页面，下载后直接运行即可：
+
+```bash
+./webshell-gateway-linux-x64
+```
+
+- 启动后自动打开浏览器 `http://127.0.0.1:7788/shell`，并在窗口里打印访问令牌；关掉窗口网关就停止。
+- Windows 首次运行若弹出 SmartScreen 提示，点“更多信息 → 仍要运行”；macOS 首次运行请右键 → 打开。
+
+### 命令行参数
+
+| 参数 | 说明 |
+| --- | --- |
+| `--host <地址>` | 监听地址，默认 `127.0.0.1` |
+| `--port <端口>` | 监听端口，默认 `7788` |
+| `--open` / `--no-open` | 启动后是否自动打开浏览器（单文件版默认打开） |
+| `--version` | 显示版本 |
+| `--help` | 显示说明 |
+
+### 环境变量
+
+| 变量 | 说明 |
+| --- | --- |
+| `PORT` | 监听端口，默认 `7788` |
+| `HOST` | 监听地址，默认 `127.0.0.1` |
+| `GATEWAY_TOKEN` | 访问令牌；不设置时自动生成并保存到程序所在目录的 `.gateway-token` |
+| `ALLOWED_ORIGINS` | 允许的页面来源，逗号分隔；不设置表示不限制 |
+| `MAX_SESSIONS` | 同时存在的连接数上限，默认 `20` |
+| `STATIC_DIR` | 前端构建产物目录，默认 `../dist`；打包成单文件后页面已内嵌，这个变量不起作用 |
+
+### 安全提醒
+
+- 网关默认只监听 `127.0.0.1`。改成其他地址后其他设备可以访问，请勿暴露到公网。
+- 令牌只下发给同源页面；同一地址连续 5 次令牌错误后，一分钟内不再接受连接。
+- 建议在需要时用 `ALLOWED_ORIGINS` 限定页面来源。
+
+## 本地开发
+
+需要 Node.js `^20.19.0` 或 `>=22.12.0`（Vite 8 的要求）；网关本身要求 Node.js 18 及以上。
+
+```bash
+npm install
+npm run dev
+```
+
+Web Shell 需要另开一个网关：
+
+```bash
+npm run build                # 网关按源码方式运行时读取 dist 里的页面
+npm --prefix server install
+npm run gateway              # http://127.0.0.1:7788/shell
+```
+
+开发服务器已把 `/ws` 和 `/gateway-info.json` 代理到 `127.0.0.1:7788`，所以在 `npm run dev` 的页面里也能直接连上本机网关。
+
+### 脚本
+
+| 命令 | 说明 |
+| --- | --- |
+| `npm run dev` | 启动开发服务器 |
+| `npm run build` | 类型检查并构建到 `dist/` |
+| `npm run preview` | 预览构建产物 |
+| `npm run typecheck` | 只做类型检查 |
+| `npm run gateway` | 以源码方式启动 Web Shell 网关 |
+| `npm --prefix server run build` | 把网关打包成单个可执行文件（需先 `npm run build`） |
+
+## 项目结构
+
+```
+index.html              页面入口
+src/
+  main.tsx              应用入口：PWA 注册、404 跳转还原
+  App.tsx               路由
+  tools.ts              工具清单
+  pages/                各工具页面
+  components/           通用组件，以及 api/、shell/ 子组件
+  hooks/                useTool、useShell、usePageTitle
+  lib/                  纯逻辑：json、xml、time、ip、rtc、mail、icons、pixel、tweet、p2p、api/、shell/
+  styles/global.css     全局样式
+server/                 Web Shell 网关（index.mjs、ssh.mjs、build.mjs）
+public/icons/           站点与 PWA 图标
+.github/workflows/      deploy.yml（GitHub Pages）、release.yml（网关程序）
+```
+
+## 构建与发布
+
+- 推送到 `main` 分支后，`deploy.yml` 构建并发布到 GitHub Pages。站点是用户站点，发布在根路径；改成项目站点时需要调整 `vite.config.ts` 里的 `base`。
+- 推送 `v*` 标签或手动触发 `release.yml`，会构建 Windows、macOS（Apple 芯片与 Intel）、Linux 四个网关可执行文件并发布到 GitHub Releases，页面上的下载链接始终指向最新版。
+
+## 数据与隐私
+
+没有后端，所有工具都在浏览器里运行。
+
+- JSON、XML、时间戳、邮箱测试、App 图标生成、像素画：不保存任何数据，刷新即清空。
+- IP 检测、推文媒体下载：请求由浏览器直接发往第三方服务，页面不保存结果。
+- 文件互传：文件只在两台设备之间传输，不落盘、不经过服务器。
+- Web Shell：服务器列表、常用命令、设置和已信任主机指纹保存在浏览器 localStorage（`webshell.*`）。凭据默认只留在内存，刷新即失；勾选“记住凭据”后用主密码加密保存（PBKDF2-SHA256 210000 次迭代派生 AES-GCM 256 位密钥）。主密码不上传，忘记后只能重置，已保存的凭据全部作废。导出配置时若勾选包含凭据，文件里的密码和私钥是明文。
+- HTTP / WS 调试：请求列表、草稿和变量保存在浏览器 localStorage（`apiclient.*`），其中的认证信息是明文。multipart 和二进制请求体里的文件不保存，刷新后需要重新选择。
+
+## 技术栈
+
+- 前端：React 19、React Router 8、TypeScript、Vite 8、vite-plugin-pwa（PWA 离线可用与自动更新）、xterm.js、fflate
+- 网关：Node.js、`ws`、`ssh2`；用 esbuild 打包后通过 Node 单文件程序（SEA）注入成单个可执行文件
+
+## 许可证
+
+[MIT](LICENSE)

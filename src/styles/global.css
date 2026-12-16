@@ -2625,3 +2625,94 @@ a.brand:focus-visible,
   outline: 2px solid var(--fg);
   outline-offset: 2px;
 }
+
+/* 像素画 */
+.pixel-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.pixel-swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pixel-swatch.is-on {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.pixel-color input[type='color'] {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.pixel-range {
+  width: 160px;
+}
+
+.pixel-number {
+  width: 76px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+
+.pixel-stage {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.pixel-canvas {
+  display: block;
+  flex: none;
+  background: var(--bg);
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pixel-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pixel-block .field-hint {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.pixel-swatch:focus-visible,
+.pixel-color input:focus-visible,
+.pixel-range:focus-visible,
+.pixel-number:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .pixel-number {
+    font-size: 14px;
+  }
+}
