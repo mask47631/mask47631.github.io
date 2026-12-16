@@ -38,6 +38,10 @@ body {
 }
 
 .site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding-top: 20px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
@@ -59,6 +63,16 @@ body {
 
 a.brand:hover {
   text-decoration: underline;
+}
+
+.github-link {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+
+.github-link:hover {
+  color: var(--fg);
 }
 
 .page-title {
@@ -237,6 +251,7 @@ textarea:focus {
 .btn:focus-visible,
 select:focus-visible,
 a.brand:focus-visible,
+.github-link:focus-visible,
 .tool-card:focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 2px;
