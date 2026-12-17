@@ -1,0 +1,62 @@
+/* 预览和文字设置并排，窄屏上下排列 */
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* 画布和选中框叠在一起，尺寸跟着画布走 */
+.stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  line-height: 0;
+}
+
+.canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  /* 触摸拖动文字时不要滚动页面 */
+  touch-action: none;
+  cursor: grab;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+/* 选中文字的虚线框，黑白双线，深浅背景上都看得见 */
+.selection {
+  position: absolute;
+  border: 1px dashed var(--fg);
+  outline: 1px dashed var(--bg);
+  pointer-events: none;
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.segments button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .work {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}

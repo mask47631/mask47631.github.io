@@ -1,6 +1,6 @@
 # Mask47631 网页工具箱
 
-纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 27 个小工具，打开即用，数据只在浏览器本地处理。
+纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 30 个小工具，打开即用，数据只在浏览器本地处理。
 
 在线使用：<https://mask47631.github.io/>
 
@@ -17,13 +17,20 @@
 | 密钥与证书 | `/keys` | TOTP 动态口令、密钥对生成、X.509 证书解析、PGP 加解密与签名 | 否 |
 | 时间戳工具 | `/timestamp` | 时间戳与日期时间互转，秒/毫秒自动判断 | 否 |
 | 时区与计时 | `/clock` | 世界时钟、时区换算、日期差与工作日、秒表与番茄钟 | 否 |
+| 汇率换算 | `/currency` | 按欧洲央行参考汇率换算货币，并查看最近走势 | 是 |
 | IP 检测 | `/ip` | 并列对比多个服务的出口 IP，查询网络类型与风险标记，并做 WebRTC、DNS、指纹、性能与网络诊断 | 是 |
 | 邮箱服务器测试 | `/mail` | 填写 SMTP 信息，生成测试邮件命令 | 否 |
+| HTTP / WS 调试 | `/api` | 发送 GET、POST 等请求和测试 WebSocket | 是 |
+| 推文媒体下载 | `/tweet-media` | 粘贴推文链接，下载其中的图片和视频 | 是 |
+| 文件互传 | `/p2p` | 两台设备点对点直传文件，不经过服务器 | 默认否 |
+| Web Shell | `/shell` | 在浏览器里连接 SSH 服务器：终端、SFTP | 需本机网关 |
 | App 图标生成 | `/app-icons` | 上传一张图片，生成安卓和苹果应用图标并打包下载 | 否 |
 | 像素画 | `/pixel` | 在网格上逐格作画，或上传图片自动像素化 | 否 |
 | SVG 工具 | `/svg` | 改颜色、调尺寸、整理代码并导出 SVG 或 PNG | 否 |
 | 图片工具 | `/image` | 压缩与格式转换、裁剪旋转、水印、九宫格切图、ICO、EXIF | 否 |
 | 颜色工具 | `/color` | 颜色空间互转、对比度、调色板、渐变、图片取色、色盲模拟 | 否 |
+| ASCII 字符画 | `/ascii` | 把图片或文字转成字符画，可调字符集、明暗与颜色 | 否 |
+| 表情包生成器 | `/meme` | 给图片加字、调描边和位置，导出表情包 | 否 |
 | PDF 工具 | `/pdf` | 合并、拆分、页面编辑、水印与元数据 | 否 |
 | 文件工具 | `/file` | 十六进制查看、文件哈希、docx / xlsx 预览 | 否 |
 | GIF 合成 | `/gif` | 图片序列合成 GIF，视频逐帧转 GIF | 否 |
@@ -31,10 +38,8 @@
 | 录制与拍照 | `/capture` | 屏幕录制、录音、拍照 | 否 |
 | 硬件调试 | `/hardware` | 串口、USB、蓝牙与 MIDI 调试 | 否 |
 | 假装更新 / 蓝屏 | `/fake-screen` | 全屏伪装系统更新或蓝屏画面，文字、二维码和颜色可调 | 否 |
-| 推文媒体下载 | `/tweet-media` | 粘贴推文链接，下载其中的图片和视频 | 是 |
-| 文件互传 | `/p2p` | 两台设备点对点直传文件，不经过服务器 | 默认否 |
-| Web Shell | `/shell` | 在浏览器里连接 SSH 服务器：终端、SFTP | 需本机网关 |
-| HTTP / WS 调试 | `/api` | 发送 GET、POST 等请求和测试 WebSocket | 是 |
+
+首页按分类展示：文本与编码、时间与换算、网络与调试、图片与设计、文件与办公、音视频、系统与娱乐。
 
 ### JSON / XML 工具
 
@@ -86,6 +91,13 @@
 - 世界时钟（时区列表来自 `Intl`）、多时区换算、日期差与工作日统计。
 - 秒表、倒计时和番茄钟；到点用 Web Audio 合成提示音，可选桌面通知。
 
+### 汇率换算
+
+- 输入金额，选源币种和目标币种，可一键互换；给出换算结果、正反向汇率和数据日期。
+- 常见币种一览：把当前金额同时换算成多种常用币种。
+- 走势：最近 30、90、365 天的汇率折线，标注最高、最低与起止日期。
+- 数据来自 frankfurter.dev（欧洲央行参考汇率），仅供参考、不含手续费；周末和节假日没有数据。
+
 ### IP 检测
 
 - 同时请求 12 个出口 IP 服务（ipify、ipinfo、ipwho.is、geojs、Cloudflare、icanhazip、AWS、seeip、ident.me、ip.sb、db-ip、ipip.net），按 IP 分组对比；结果不一致时提示可能是双栈、代理或分流。
@@ -135,6 +147,20 @@
 
 - HEX、RGB、HSL、HSV、HWB、LAB、LCH、OKLCH 互转；WCAG 2.1 与 APCA 对比度。
 - 调色板、渐变 CSS 生成、图片取色（量化并给出占比）、色盲模拟。
+
+### ASCII 字符画
+
+- 图片或文字都能转成字符画：文字先画成位图，再走同一套转换。
+- 可调字符集（标准、简单、块状、数字字母或自定义）、反转明暗、输出列数、对比度、亮度和字符格宽高比。
+- 彩色开关：预览和导出的 PNG 按原图颜色着色。
+- 结果可复制、下载 txt 或 PNG；预览字号可调。
+
+### 表情包生成器
+
+- 上传、拖入或粘贴图片，本地用 Canvas 加字；可添加多段文字。
+- 每段可调内容、字体、字号、颜色、描边颜色与宽度、旋转、不透明度、位置和最大宽度，也能在预览上直接拖动。
+- 经典样式是白字黑描边；一键添加上下文字。
+- 导出 PNG，或复制到剪贴板（仅安全上下文可用）。
 
 ### PDF 工具
 
@@ -296,7 +322,7 @@ src/
   pages/                各工具页面；新工具的专属样式在同名 .module.css 里
   components/           通用组件，以及 api/、shell/ 子组件
   hooks/                useTool、useShell、usePageTitle
-  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、hardware、fakescreen、version、tweet、p2p、api/、shell/
+  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、currency、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、ascii、meme、pdf、hex、office、gif、audio、capture、hardware、fakescreen、version、tweet、p2p、api/、shell/
   styles/global.css     全局样式
 server/                 Web Shell 网关（index.mjs、ssh.mjs、build.mjs）
 public/icons/           站点与 PWA 图标
@@ -312,9 +338,9 @@ public/icons/           站点与 PWA 图标
 
 没有后端，所有工具都在浏览器里运行。
 
-- 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、密钥与证书、时间戳、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、PDF、文件、GIF、音频、录制与拍照、硬件调试、假装更新 / 蓝屏。
+- 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、密钥与证书、时间戳、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、ASCII 字符画、表情包生成器、PDF、文件、GIF、音频、录制与拍照、硬件调试、假装更新 / 蓝屏。
 - 时区与计时：只把选中的时区名存到浏览器 localStorage（`clock:zones`、`clock:targets`）。
-- IP 检测、推文媒体下载：请求由浏览器直接发往第三方服务，页面不保存结果。IP 检测还会向 Cloudflare 和 Google 的 DoH 解析器发查询。
+- IP 检测、推文媒体下载、汇率换算：请求由浏览器直接发往第三方服务，页面不保存结果。IP 检测还会向 Cloudflare 和 Google 的 DoH 解析器发查询，汇率换算请求 frankfurter.dev。
 - 文件互传：文件只在两台设备之间传输，不落盘、不经过服务器。
 - Web Shell：服务器列表、常用命令、设置和已信任主机指纹保存在浏览器 localStorage（`webshell.*`）。凭据默认只留在内存，刷新即失；勾选“记住凭据”后用主密码加密保存（PBKDF2-SHA256 210000 次迭代派生 AES-GCM 256 位密钥）。主密码不上传，忘记后只能重置，已保存的凭据全部作废。导出配置时若勾选包含凭据，文件里的密码和私钥是明文。
 - HTTP / WS 调试：请求列表、草稿和变量保存在浏览器 localStorage（`apiclient.*`），其中的认证信息是明文。multipart 和二进制请求体里的文件不保存，刷新后需要重新选择。

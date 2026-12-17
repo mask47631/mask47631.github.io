@@ -94,11 +94,58 @@ a.brand:hover {
   color: var(--muted);
 }
 
-/* 首页工具导航 */
+/* 首页分类导航 */
+.cat-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.cat-chip {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cat-chip:hover {
+  border-color: var(--fg);
+  color: var(--fg);
+}
+
+.cat-section {
+  margin-bottom: 28px;
+  scroll-margin-top: 16px;
+}
+
+.cat-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cat-count {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* 首页工具卡片 */
 .tool-list {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -107,7 +154,8 @@ a.brand:hover {
 .tool-card {
   position: relative;
   display: block;
-  padding: 20px 44px 20px 20px;
+  height: 100%;
+  padding: 14px 40px 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: inherit;
@@ -120,22 +168,22 @@ a.brand:hover {
 
 .tool-name {
   display: block;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .tool-desc {
   display: block;
-  margin-top: 4px;
-  font-size: 14px;
+  margin-top: 2px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .tool-arrow {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 14px;
+  right: 16px;
   color: var(--muted);
 }
 
@@ -260,7 +308,8 @@ textarea:focus {
 select:focus-visible,
 a.brand:focus-visible,
 .github-link:focus-visible,
-.tool-card:focus-visible {
+.tool-card:focus-visible,
+.cat-chip:focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 2px;
 }
@@ -268,6 +317,12 @@ a.brand:focus-visible,
 @media (min-width: 640px) {
   .tool-list {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .tool-list {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

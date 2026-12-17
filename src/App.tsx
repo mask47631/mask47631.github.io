@@ -22,8 +22,11 @@ const Convert = lazy(() => import('./pages/Convert'));
 const Generator = lazy(() => import('./pages/Generator'));
 const Keys = lazy(() => import('./pages/Keys'));
 const Clock = lazy(() => import('./pages/Clock'));
+const Currency = lazy(() => import('./pages/Currency'));
 const ImageTool = lazy(() => import('./pages/ImageTool'));
 const ColorTool = lazy(() => import('./pages/ColorTool'));
+const AsciiArt = lazy(() => import('./pages/AsciiArt'));
+const MemeMaker = lazy(() => import('./pages/MemeMaker'));
 const PdfTool = lazy(() => import('./pages/PdfTool'));
 const FileTool = lazy(() => import('./pages/FileTool'));
 const GifTool = lazy(() => import('./pages/GifTool'));
@@ -57,8 +60,11 @@ export default function App() {
       <Route path="generator" element={<Lazy><Generator /></Lazy>} />
       <Route path="keys" element={<Lazy><Keys /></Lazy>} />
       <Route path="clock" element={<Lazy><Clock /></Lazy>} />
+      <Route path="currency" element={<Lazy><Currency /></Lazy>} />
       <Route path="image" element={<Lazy><ImageTool /></Lazy>} />
       <Route path="color" element={<Lazy><ColorTool /></Lazy>} />
+      <Route path="ascii" element={<Lazy><AsciiArt /></Lazy>} />
+      <Route path="meme" element={<Lazy><MemeMaker /></Lazy>} />
       <Route path="pdf" element={<Lazy><PdfTool /></Lazy>} />
       <Route path="file" element={<Lazy><FileTool /></Lazy>} />
       <Route path="gif" element={<Lazy><GifTool /></Lazy>} />

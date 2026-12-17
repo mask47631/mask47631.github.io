@@ -2,6 +2,9 @@ export type ToolAction = 'format' | 'minify';
 
 export type Indent = '2' | '4' | 'tab';
 
+/** 导航页的分类，定义在 src/tools.ts 的 CATEGORIES 里 */
+export type ToolCategory = 'text' | 'time' | 'web' | 'image' | 'file' | 'media' | 'system';
+
 export type Tool = {
   /** 路由路径 */
   path: string;
@@ -9,6 +12,8 @@ export type Tool = {
   title: string;
   /** 一句话说明 */
   summary: string;
+  /** 所属分类 */
+  category: ToolCategory;
 };
 
 /** 文本进、文本出的工具 */
