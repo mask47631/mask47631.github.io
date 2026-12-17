@@ -1,6 +1,6 @@
 # Mask47631 网页工具箱
 
-纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 26 个小工具，打开即用，数据只在浏览器本地处理。
+纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 27 个小工具，打开即用，数据只在浏览器本地处理。
 
 在线使用：<https://mask47631.github.io/>
 
@@ -30,6 +30,7 @@
 | 音频处理 | `/audio` | 裁剪、淡入淡出、增益、归一化并导出 WAV | 否 |
 | 录制与拍照 | `/capture` | 屏幕录制、录音、拍照 | 否 |
 | 硬件调试 | `/hardware` | 串口、USB、蓝牙与 MIDI 调试 | 否 |
+| 假装更新 / 蓝屏 | `/fake-screen` | 全屏伪装系统更新或蓝屏画面，文字、二维码和颜色可调 | 否 |
 | 推文媒体下载 | `/tweet-media` | 粘贴推文链接，下载其中的图片和视频 | 是 |
 | 文件互传 | `/p2p` | 两台设备点对点直传文件，不经过服务器 | 默认否 |
 | Web Shell | `/shell` | 在浏览器里连接 SSH 服务器：终端、SFTP | 需本机网关 |
@@ -165,6 +166,14 @@
 - 串口（Web Serial）、USB（WebUSB）、蓝牙（Web Bluetooth）、MIDI（WebMIDI）四个面板，各自收发十六进制或文本并记录日志。
 - Web Serial 与 WebUSB 只有桌面 Chromium 内核支持，Safari、Firefox 不支持；这些接口只在 HTTPS 或 localhost 下可用。
 
+### 假装更新 / 蓝屏
+
+- 两种画面：系统更新（标题、副标题、百分比、转圈、底部提示）和蓝屏（表情、正文、错误代码、百分比）。
+- 文字全部可改；颜色可调背景色、文字色、强调色和二维码前景 / 背景色，另有四套配色预设；字号可缩放。
+- 二维码用页面里的生成器渲染，内容、说明文字、大小和颜色可调，只在蓝屏画面里出现。
+- 进度默认每秒自动增加，速度可调；到 100% 后停住，也可以设为回到 0 重新开始。
+- 全屏后按 Esc 退出（浏览器自带行为）；还可以开启双击或任意键退出，也可隐藏鼠标指针、禁用右键菜单。浏览器不给全屏时改为覆盖整个窗口，同样按 Esc 退出。
+
 ### 推文媒体下载
 
 - 推文数据通过 FxTwitter 公开接口（`api.fxtwitter.com`）获取，媒体文件直接从 X 的 `twimg.com` 域名加载和下载，没有自建代理。
@@ -287,7 +296,7 @@ src/
   pages/                各工具页面；新工具的专属样式在同名 .module.css 里
   components/           通用组件，以及 api/、shell/ 子组件
   hooks/                useTool、useShell、usePageTitle
-  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、hardware、tweet、p2p、api/、shell/
+  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、hardware、fakescreen、tweet、p2p、api/、shell/
   styles/global.css     全局样式
 server/                 Web Shell 网关（index.mjs、ssh.mjs、build.mjs）
 public/icons/           站点与 PWA 图标
@@ -303,7 +312,7 @@ public/icons/           站点与 PWA 图标
 
 没有后端，所有工具都在浏览器里运行。
 
-- 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、密钥与证书、时间戳、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、PDF、文件、GIF、音频、录制与拍照、硬件调试。
+- 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、密钥与证书、时间戳、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、PDF、文件、GIF、音频、录制与拍照、硬件调试、假装更新 / 蓝屏。
 - 时区与计时：只把选中的时区名存到浏览器 localStorage（`clock:zones`、`clock:targets`）。
 - IP 检测、推文媒体下载：请求由浏览器直接发往第三方服务，页面不保存结果。IP 检测还会向 Cloudflare 和 Google 的 DoH 解析器发查询。
 - 文件互传：文件只在两台设备之间传输，不落盘、不经过服务器。

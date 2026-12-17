@@ -1,0 +1,230 @@
+.work {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.preview {
+  position: sticky;
+  top: 16px;
+}
+
+/* 预览区：固定 16:9，屏幕内容按容器短边等比缩放 */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000000;
+}
+
+.screen {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', var(--sans);
+  line-height: 1.4;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 浏览器不给全屏时的退路：盖住整个窗口 */
+.screen.isActive {
+  position: fixed;
+  z-index: 9999;
+}
+
+.screen.isNoCursor {
+  cursor: none;
+}
+
+/* ---------- 系统更新画面 ---------- */
+
+.update {
+  display: grid;
+  gap: 2.4cqmin;
+  place-content: center;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 6cqmin;
+  text-align: center;
+}
+
+.updateTitle {
+  font-size: calc(6.4cqmin * var(--scale, 1));
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.updateSubtitle {
+  font-size: calc(3.4cqmin * var(--scale, 1));
+}
+
+.percent {
+  margin-top: 1cqmin;
+  font-size: calc(9cqmin * var(--scale, 1));
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.updateFooter {
+  position: absolute;
+  right: 0;
+  bottom: 9cqmin;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqmin;
+  font-size: calc(3cqmin * var(--scale, 1));
+}
+
+/* 转圈：十二个圆点绕一圈，亮度依次点亮 */
+.spinner {
+  position: relative;
+  flex: none;
+  width: 4cqmin;
+  height: 4cqmin;
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.72cqmin;
+  height: 0.72cqmin;
+  margin: -0.36cqmin;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.2;
+  animation: dot 1.2s linear infinite;
+}
+
+@keyframes dot {
+  0%,
+  40%,
+  100% {
+    opacity: 0.2;
+  }
+
+  12% {
+    opacity: 1;
+  }
+}
+
+/* ---------- 蓝屏画面 ---------- */
+
+.bsod {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3cqmin;
+  width: 100%;
+  height: 100%;
+  padding: 6cqmin 12cqmin;
+}
+
+.face {
+  font-size: calc(16cqmin * var(--scale, 1));
+  font-weight: 300;
+  line-height: 1;
+}
+
+.line {
+  margin: 0;
+  font-size: calc(3.6cqmin * var(--scale, 1));
+  line-height: 1.5;
+}
+
+.hint {
+  margin: 0;
+  font-size: calc(3cqmin * var(--scale, 1));
+  line-height: 1.5;
+}
+
+.qrRow {
+  display: flex;
+  align-items: center;
+  gap: 3cqmin;
+  margin-top: 2cqmin;
+}
+
+.qr {
+  display: block;
+  flex: none;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.qrCaption {
+  margin: 0;
+  font-size: calc(2.4cqmin * var(--scale, 1));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 控制区 ---------- */
+
+.controls {
+  display: grid;
+  gap: 16px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.range {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.checks {
+  display: grid;
+  gap: 8px;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 画面里的段落不带默认外边距，间距由各自的布局决定 */
+.updateTitle,
+.updateSubtitle,
+.percent,
+.face,
+.line,
+.hint,
+.qrCaption {
+  margin: 0;
+}
+
+@media (min-width: 1100px) {
+  .work {
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  }
+}

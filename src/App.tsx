@@ -30,6 +30,7 @@ const GifTool = lazy(() => import('./pages/GifTool'));
 const AudioTool = lazy(() => import('./pages/AudioTool'));
 const Capture = lazy(() => import('./pages/Capture'));
 const Hardware = lazy(() => import('./pages/Hardware'));
+const FakeScreen = lazy(() => import('./pages/FakeScreen'));
 
 function Lazy({ children }: { children: ReactNode }) {
   return <Suspense fallback={<p className="status">正在加载…</p>}>{children}</Suspense>;
@@ -64,6 +65,7 @@ export default function App() {
       <Route path="audio" element={<Lazy><AudioTool /></Lazy>} />
       <Route path="capture" element={<Lazy><Capture /></Lazy>} />
       <Route path="hardware" element={<Lazy><Hardware /></Lazy>} />
+      <Route path="fake-screen" element={<Lazy><FakeScreen /></Lazy>} />
       <Route
         path="shell"
         element={

@@ -168,6 +168,12 @@ export const hardwareTool: Tool = {
   summary: '串口、USB、蓝牙与 MIDI 调试'
 };
 
+export const fakeScreenTool: Tool = {
+  path: '/fake-screen',
+  title: '假装更新 / 蓝屏',
+  summary: '全屏伪装系统更新或蓝屏画面，文字、二维码和颜色可调'
+};
+
 export const tools: Tool[] = [
   jsonTool,
   xmlTool,
@@ -191,6 +197,7 @@ export const tools: Tool[] = [
   audioTool,
   captureTool,
   hardwareTool,
+  fakeScreenTool,
   tweetTool,
   transferTool,
   shellTool,
