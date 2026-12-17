@@ -2731,3 +2731,135 @@ a.brand:focus-visible,
     font-size: 14px;
   }
 }
+
+/* SVG 工具 */
+.svg-source,
+.svg-code {
+  min-height: 180px;
+  font: 13px/1.5 var(--mono);
+}
+
+.svg-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+}
+
+/* 透明底铺棋盘格 */
+.svg-stage.is-checker {
+  background-color: #ffffff;
+  background-image: linear-gradient(45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(-45deg, #e6e6e6 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e6e6e6 75%),
+    linear-gradient(-45deg, transparent 75%, #e6e6e6 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.svg-stage.is-light {
+  background: #ffffff;
+}
+
+.svg-stage.is-dark {
+  background: #1e1e1e;
+}
+
+.svg-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+}
+
+.svg-empty {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.svg-stage.is-dark .svg-empty {
+  color: #b0b0b0;
+}
+
+.svg-colors {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.svg-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.svg-swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.svg-color-value {
+  flex: 1;
+  min-width: 0;
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.svg-color-count,
+.svg-color-next {
+  margin-left: 8px;
+  color: var(--muted);
+}
+
+.svg-color input[type='color'] {
+  flex: none;
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.svg-color .btn {
+  flex: none;
+}
+
+.svg-number {
+  width: 88px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+
+.svg-number:focus-visible,
+.svg-color input[type='color']:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .svg-colors {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 768px) {
+  .svg-number {
+    font-size: 14px;
+  }
+}

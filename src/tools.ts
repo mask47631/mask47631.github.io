@@ -42,6 +42,12 @@ export const pixelTool: Tool = {
   summary: '在网格上逐格作画，或上传图片自动像素化'
 };
 
+export const svgTool: Tool = {
+  path: '/svg',
+  title: 'SVG 工具',
+  summary: '改颜色、调尺寸、整理代码并导出 SVG 或 PNG'
+};
+
 export const tweetTool: Tool = {
   path: '/tweet-media',
   title: '推文媒体下载',
@@ -86,6 +92,7 @@ export const tools: Tool[] = [
   mailTool,
   iconTool,
   pixelTool,
+  svgTool,
   tweetTool,
   transferTool,
   shellTool,
