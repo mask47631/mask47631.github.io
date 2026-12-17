@@ -65,6 +65,14 @@ a.brand:hover {
   text-decoration: underline;
 }
 
+/* 版本号跟在站名后面 */
+.brand .version {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
 .github-link {
   display: inline-flex;
   flex: none;

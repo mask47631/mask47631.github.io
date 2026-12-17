@@ -296,7 +296,7 @@ src/
   pages/                各工具页面；新工具的专属样式在同名 .module.css 里
   components/           通用组件，以及 api/、shell/ 子组件
   hooks/                useTool、useShell、usePageTitle
-  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、hardware、fakescreen、tweet、p2p、api/、shell/
+  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、hardware、fakescreen、version、tweet、p2p、api/、shell/
   styles/global.css     全局样式
 server/                 Web Shell 网关（index.mjs、ssh.mjs、build.mjs）
 public/icons/           站点与 PWA 图标

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { APP_VERSION } from '../lib/version';
 
 type Props = {
   home?: boolean;
@@ -10,15 +11,23 @@ type Props = {
 
 const REPO_URL = 'https://github.com/mask47631/mask47631.github.io';
 
+/** 站名，后面跟着版本号 */
+const brand = (
+  <>
+    Mask47631网页工具箱
+    <span className="version">v{APP_VERSION}</span>
+  </>
+);
+
 export default function Layout({ home = false, wide = false, children }: Props) {
   return (
     <>
       <header className={wide ? 'site-header container-wide' : 'site-header'}>
         {home ? (
-          <h1 className="brand">Mask47631网页工具箱</h1>
+          <h1 className="brand">{brand}</h1>
         ) : (
           <Link className="brand" to="/">
-            Mask47631网页工具箱
+            {brand}
           </Link>
         )}
         <a
