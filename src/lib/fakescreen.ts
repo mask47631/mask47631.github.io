@@ -14,10 +14,13 @@ export type FakeScreenConfig = {
   /** 强调色：百分比与转圈，#rrggbb */
   accent: string;
 
-  // 系统更新画面
+  // 系统更新画面：转圈下面两行文字，底部一行文字
+  /** 标题，和百分比排在同一行 */
   updateTitle: string;
-  updateSubtitle: string;
+  /** 第二行提示 */
   updateFooter: string;
+  /** 底部文字 */
+  updateSubtitle: string;
 
   // 蓝屏画面
   bsodFace: string;
@@ -57,26 +60,28 @@ export type FakeScreenConfig = {
 
 /** 蓝屏默认的百分比后缀 */
 export const BSOD_SUFFIX = '完成';
+/** 系统更新默认的百分比后缀 */
+export const UPDATE_SUFFIX = '完成。';
 
 export const DEFAULT_CONFIG: FakeScreenConfig = {
   mode: 'update',
-  background: '#0067b8',
+  background: '#006dae',
   text: '#ffffff',
   accent: '#ffffff',
-  updateTitle: '正在更新 Windows',
-  updateSubtitle: '你的电脑将重新启动几次',
-  updateFooter: '请不要关闭你的电脑',
+  updateTitle: '正在处理更新',
+  updateSubtitle: '您的电脑将重启几次',
+  updateFooter: '请不要关闭您的计算机',
   bsodFace: ':(',
   bsodBody: '你的电脑遇到问题，需要重新启动。\n我们只收集某些错误信息，然后为你重新启动。',
   bsodSearchHint: '有关详细信息，你可以稍后在线搜索：',
   bsodStopCode: 'CRITICAL_PROCESS_DIED',
-  percentSuffix: '',
+  percentSuffix: UPDATE_SUFFIX,
   showQr: false,
   qrText: 'https://www.windows.com/stopcode',
   qrCaption: '有关详细信息，请扫描二维码。',
   qrSize: 14,
   qrDark: '#ffffff',
-  qrLight: '#0067b8',
+  qrLight: '#006dae',
   auto: true,
   speed: 0.4,
   loop: false,
@@ -105,12 +110,12 @@ export const COLOR_PRESETS: ColorPreset[] = [
     id: 'update-blue',
     label: '系统更新 · 蓝底',
     mode: 'update',
-    background: '#0067b8',
+    background: '#006dae',
     text: '#ffffff',
     accent: '#ffffff',
     qrDark: '#ffffff',
-    qrLight: '#0067b8',
-    percentSuffix: ''
+    qrLight: '#006dae',
+    percentSuffix: UPDATE_SUFFIX
   },
   {
     id: 'update-black',
@@ -121,7 +126,7 @@ export const COLOR_PRESETS: ColorPreset[] = [
     accent: '#ffffff',
     qrDark: '#ffffff',
     qrLight: '#000000',
-    percentSuffix: ''
+    percentSuffix: UPDATE_SUFFIX
   },
   {
     id: 'bsod-blue',
@@ -155,15 +160,16 @@ export const SCALE_MIN = 0.6;
 export const SCALE_MAX = 1.6;
 
 /**
- * 切换模式。后缀只在还是默认值（空或「完成」）时跟着模式变，
+ * 切换模式。后缀只在还是默认值（空、「完成」或「完成。」）时跟着模式变，
  * 用户自己改过的后缀保持原样。
  */
 export function switchMode(config: FakeScreenConfig, mode: ScreenMode): FakeScreenConfig {
-  const untouched = config.percentSuffix.trim() === '' || config.percentSuffix.trim() === BSOD_SUFFIX;
+  const current = config.percentSuffix.trim();
+  const untouched = current === '' || current === BSOD_SUFFIX || current === UPDATE_SUFFIX;
   return {
     ...config,
     mode,
-    percentSuffix: untouched ? (mode === 'bsod' ? BSOD_SUFFIX : '') : config.percentSuffix
+    percentSuffix: untouched ? (mode === 'bsod' ? BSOD_SUFFIX : UPDATE_SUFFIX) : config.percentSuffix
   };
 }
 

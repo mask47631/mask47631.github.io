@@ -34,8 +34,8 @@ const MODES: Array<{ id: ScreenMode; label: string }> = [
   { id: 'bsod', label: '蓝屏' }
 ];
 
-/** 转圈的圆点数量；圆点越多越像系统更新画面 */
-const DOTS = 12;
+/** 转圈的圆点数量，与 Windows 10 更新画面一致 */
+const CIRCLES = 5;
 /** 二维码按固定尺寸渲染，显示大小由页面按屏幕短边缩放 */
 const QR_RENDER_SIZE = 512;
 
@@ -60,28 +60,25 @@ function ColorField({
 }
 
 function UpdateScreen({ config, percent }: { config: FakeScreenConfig; percent: number }) {
+  const suffix = config.percentSuffix.trim();
   return (
     <div className={styles.update}>
-      <p className={styles.updateTitle}>{config.updateTitle}</p>
-      <p className={styles.updateSubtitle}>{config.updateSubtitle}</p>
-      <p className={styles.percent} style={{ color: config.accent }}>
-        {percentLabel(percent, config.percentSuffix)}
-      </p>
-      <div className={styles.updateFooter}>
-        <span className={styles.spinner} style={{ color: config.accent }} aria-hidden="true">
-          {Array.from({ length: DOTS }, (_, index) => (
-            <span
-              className={styles.dot}
-              key={index}
-              style={{
-                transform: `rotate(${(index * 360) / DOTS}deg) translateY(-1.6cqmin)`,
-                animationDelay: `${-(index / DOTS) * 1.2}s`
-              }}
-            />
+      <div className={styles.updateBox}>
+        <div className={styles.loader} style={{ color: config.accent }} aria-hidden="true">
+          {Array.from({ length: CIRCLES }, (_, index) => (
+            <span className={styles.circle} key={index} style={{ animationDelay: `${index * 240}ms` }} />
           ))}
-        </span>
-        <span>{config.updateFooter}</span>
+        </div>
+        <p className={styles.updateLine}>
+          <span>{config.updateTitle}</span>
+          <span className={styles.percent} style={{ color: config.accent }}>
+            {percentNumber(percent)}%
+          </span>
+          {suffix !== '' && <span>{suffix}</span>}
+        </p>
+        <p className={styles.updateLine}>{config.updateFooter}</p>
       </div>
+      <p className={styles.updateBottom}>{config.updateSubtitle}</p>
     </div>
   );
 }
@@ -354,16 +351,16 @@ export default function FakeScreen() {
             {config.mode === 'update' ? (
               <div className="form-grid">
                 <label className="field-block field-wide">
-                  标题
+                  标题（和百分比排在同一行）
                   <input value={config.updateTitle} onChange={(event) => set('updateTitle', event.target.value)} />
                 </label>
                 <label className="field-block field-wide">
-                  副标题
-                  <input value={config.updateSubtitle} onChange={(event) => set('updateSubtitle', event.target.value)} />
+                  第二行提示
+                  <input value={config.updateFooter} onChange={(event) => set('updateFooter', event.target.value)} />
                 </label>
                 <label className="field-block field-wide">
-                  底部提示
-                  <input value={config.updateFooter} onChange={(event) => set('updateFooter', event.target.value)} />
+                  底部文字
+                  <input value={config.updateSubtitle} onChange={(event) => set('updateSubtitle', event.target.value)} />
                 </label>
               </div>
             ) : (
@@ -393,7 +390,7 @@ export default function FakeScreen() {
                 onChange={(event) => set('percentSuffix', event.target.value)}
                 placeholder="留空只显示数字，例如 37%"
               />
-              <span className="field-hint">蓝屏一般填「完成」，系统更新一般留空。</span>
+              <span className="field-hint">系统更新一般填「完成。」，蓝屏一般填「完成」。</span>
             </label>
           </section>
 

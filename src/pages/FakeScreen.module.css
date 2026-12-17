@@ -41,79 +41,115 @@
   cursor: none;
 }
 
-/* ---------- 系统更新画面 ---------- */
+/* ---------- 系统更新画面（版式参考 fakeupdate.net/win10ue） ---------- */
 
 .update {
-  display: grid;
-  gap: 2.4cqmin;
-  place-content: center;
-  justify-items: center;
+  position: relative;
   width: 100%;
   height: 100%;
-  padding: 6cqmin;
+  font-family: 'Segoe UI Light', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', var(--sans);
+  font-size: calc(2.13cqmin * var(--scale, 1));
+  line-height: 1.35;
   text-align: center;
 }
 
-.updateTitle {
-  font-size: calc(6.4cqmin * var(--scale, 1));
-  font-weight: 400;
-  line-height: 1.2;
+/* 转圈和两行文字，整块略高于正中 */
+.updateBox {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 46.3cqmin;
+  margin-left: -23.15cqmin;
 }
 
-.updateSubtitle {
-  font-size: calc(3.4cqmin * var(--scale, 1));
+.updateLine {
+  margin: 0;
 }
 
 .percent {
-  margin-top: 1cqmin;
-  font-size: calc(9cqmin * var(--scale, 1));
-  font-weight: 300;
-  line-height: 1.1;
+  margin: 0 0.45em;
 }
 
-.updateFooter {
-  position: absolute;
-  right: 0;
-  bottom: 9cqmin;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2cqmin;
-  font-size: calc(3cqmin * var(--scale, 1));
-}
-
-/* 转圈：十二个圆点绕一圈，亮度依次点亮 */
-.spinner {
+/* 五个圆点依次绕圈，转一圈 5.5 秒 */
+.loader {
   position: relative;
-  flex: none;
-  width: 4cqmin;
-  height: 4cqmin;
+  width: 4.44cqmin;
+  height: 4.44cqmin;
+  margin: 0 auto 5.7cqmin;
+  transform: scale(var(--scale, 1));
 }
 
-.dot {
+.circle {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0.72cqmin;
-  height: 0.72cqmin;
-  margin: -0.36cqmin;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: rotate(225deg);
+  animation: orbit 5.5s infinite;
+}
+
+.circle::after {
+  content: '';
+  position: absolute;
+  width: 0.56cqmin;
+  height: 0.56cqmin;
   border-radius: 50%;
   background: currentColor;
-  opacity: 0.2;
-  animation: dot 1.2s linear infinite;
 }
 
-@keyframes dot {
-  0%,
-  40%,
-  100% {
-    opacity: 0.2;
+@keyframes orbit {
+  0% {
+    transform: rotate(225deg);
+    opacity: 1;
+    animation-timing-function: ease-out;
   }
 
-  12% {
-    opacity: 1;
+  7% {
+    transform: rotate(345deg);
+    animation-timing-function: linear;
   }
+
+  30% {
+    transform: rotate(455deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  39% {
+    transform: rotate(690deg);
+    animation-timing-function: linear;
+  }
+
+  70% {
+    transform: rotate(815deg);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+
+  75% {
+    transform: rotate(945deg);
+    animation-timing-function: ease-out;
+  }
+
+  76% {
+    transform: rotate(945deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: rotate(945deg);
+    opacity: 0;
+  }
+}
+
+/* 底部一行字，离底边 10% */
+.updateBottom {
+  position: absolute;
+  right: 0;
+  bottom: 10%;
+  left: 0;
+  margin: 0;
 }
 
 /* ---------- 蓝屏画面 ---------- */
@@ -210,17 +246,6 @@
   margin: 8px 0 0;
   font-size: 13px;
   color: var(--muted);
-}
-
-/* 画面里的段落不带默认外边距，间距由各自的布局决定 */
-.updateTitle,
-.updateSubtitle,
-.percent,
-.face,
-.line,
-.hint,
-.qrCaption {
-  margin: 0;
 }
 
 @media (min-width: 1100px) {
