@@ -392,3 +392,48 @@ export async function fetchRisk(ip: string, signal: AbortSignal): Promise<IpRisk
   const { body } = await request(`${RISK_URL}/${encodeURIComponent(ip)}`, signal);
   return parseRisk(body, ip);
 }
+
+// ---------- 结果导出 ----------
+
+export type ReportSection = {
+  title: string;
+  /** 段落文字 */
+  lines?: string[];
+  /** 键值行 */
+  rows?: [string, string][];
+  /** 表格 */
+  table?: { head: string[]; rows: string[][] };
+};
+
+function cell(value: string): string {
+  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ').trim();
+}
+
+/** 把若干段落、键值行和表格拼成一份 Markdown 报告 */
+export function reportToMarkdown(title: string, intro: string[], sections: ReportSection[]): string {
+  const out: string[] = [`# ${title}`, ''];
+  for (const line of intro) {
+    if (line.trim()) out.push(line.trim(), '');
+  }
+
+  for (const section of sections) {
+    out.push(`## ${section.title}`, '');
+    for (const line of section.lines ?? []) {
+      if (line.trim()) out.push(line.trim(), '');
+    }
+    if (section.rows && section.rows.length > 0) {
+      out.push('| 项目 | 内容 |', '| --- | --- |');
+      for (const [key, value] of section.rows) out.push(`| ${cell(key)} | ${cell(value)} |`);
+      out.push('');
+    }
+    if (section.table && section.table.rows.length > 0) {
+      out.push(`| ${section.table.head.map(cell).join(' | ')} |`);
+      out.push(`| ${section.table.head.map(() => '---').join(' | ')} |`);
+      for (const row of section.table.rows) out.push(`| ${row.map(cell).join(' | ')} |`);
+      out.push('');
+    }
+  }
+
+  return `${out.join('\n').trimEnd()}\n`;
+}
+

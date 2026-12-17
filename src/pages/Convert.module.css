@@ -1,0 +1,76 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.seg {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segBtn {
+  padding: 7px 12px;
+  border: 0;
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.segBtn + .segBtn {
+  border-left: 1px solid var(--line);
+}
+
+.segBtn:hover {
+  color: var(--fg);
+}
+
+.segBtn.on,
+.segBtn.on:hover {
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.segBtn:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.notes {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.note {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}

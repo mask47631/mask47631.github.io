@@ -1,0 +1,91 @@
+.cardTitle {
+  margin-bottom: 12px;
+}
+
+.note {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 只解码不验签这类必须看到的话，用浅底框起来 */
+.warn {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.option {
+  margin-bottom: 12px;
+}
+
+.pane {
+  display: block;
+  min-width: 0;
+}
+
+/* 全局 textarea 在宽屏下有 420px 的最小高度，这里卡片多，压低一些；字号沿用全局设置 */
+.text {
+  min-height: 120px;
+}
+
+.file {
+  padding: 16px;
+}
+
+.actions {
+  margin-top: 12px;
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 时间声明下方的过期 / 生效标签，独占一行 */
+.tags {
+  grid-column: 1 / -1;
+}
+
+.hashItem {
+  padding: 8px 0;
+}
+
+.hashItem + .hashItem {
+  border-top: 1px solid var(--line);
+}
+
+.hashHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.hashName {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hashNote {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .text {
+    min-height: 160px;
+  }
+}

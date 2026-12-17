@@ -1,0 +1,127 @@
+/* 生成器页面：分段切换、勾选网格、二维码预览、摄像头与权限表 */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+/* 随机值等输出：等宽字体、超长自动换行 */
+.value {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: 14px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 批量结果的文本框，比全局的默认高度矮一些 */
+textarea.list {
+  min-height: 120px;
+  font: 13px/1.6 var(--mono);
+}
+
+/* .gitignore 这类较长的输出 */
+textarea.tall {
+  min-height: 320px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.check input:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+/* 二维码预览框 */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.preview {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hidden {
+  display: none;
+}
+
+/* SVG 源码等只读代码块，限制高度 */
+pre.code {
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 权限位：每行一组（所有者 / 所属组 / 其他用户），三列分别是读写执行 */
+.perm {
+  display: grid;
+  grid-template-columns: 72px repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.permLabel {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* 紧跟在表单后面的按钮行 */
+.actions {
+  margin-top: 12px;
+}
+
+/* 放在卡片开头的说明文字 */
+.noteTop {
+  margin-top: 0;
+}

@@ -1,0 +1,131 @@
+/* 密钥与证书 */
+/* 全局样式在模块样式之后加载，同名属性要用更高优先级覆盖 */
+.code:global(.time-value) {
+  margin: 0;
+  font: 600 34px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codeItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.codeItem:first-child {
+  border-top: 0;
+}
+
+.codeItem span {
+  flex: 0 0 64px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.codeItem code {
+  flex: 1;
+  min-width: 0;
+  font: 16px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  height: 6px;
+  margin: 8px 0 0;
+  border-radius: 3px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+}
+
+/* 覆盖 time-label 的 64px 宽度，证书字段名更长 */
+.label:global(.time-label) {
+  flex: 0 0 96px;
+}
+
+/* 证书里的一般文本值 */
+.value {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+:global(.field-block) .keybox {
+  min-height: 140px;
+  font: 13px/1.5 var(--mono);
+}
+
+.danger {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--error);
+}
+
+.cert + .cert {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.cert-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cert-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.block {
+  margin-top: 16px;
+}
+
+@media (min-width: 640px) {
+  .codes {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .codeItem {
+    border-top: 0;
+    padding: 0;
+  }
+}

@@ -84,15 +84,120 @@ export const apiTool: Tool = {
   summary: '发送 GET、POST 等请求和测试 WebSocket'
 };
 
+export const codecTool: Tool = {
+  path: '/codec',
+  title: '编码与哈希',
+  summary: 'Base64、URL、哈希、HMAC、JWT、AES-GCM 与进制转换'
+};
+
+export const textTool: Tool = {
+  path: '/text',
+  title: '文本处理',
+  summary: '正则测试、文本对比、整理、命名转换与 Markdown 预览'
+};
+
+export const convertTool: Tool = {
+  path: '/convert',
+  title: '格式转换',
+  summary: 'CSV、YAML、TOML、INI 与 JSON 互转，SQL 格式化与代码压缩'
+};
+
+export const generatorTool: Tool = {
+  path: '/generator',
+  title: '生成器',
+  summary: 'UUID、随机密码、二维码、.gitignore、Cron、Chmod 与速查表'
+};
+
+export const keysTool: Tool = {
+  path: '/keys',
+  title: '密钥与证书',
+  summary: 'TOTP、密钥对生成、证书解析与 PGP'
+};
+
+export const clockTool: Tool = {
+  path: '/clock',
+  title: '时区与计时',
+  summary: '世界时钟、时区换算、日期差与计时'
+};
+
+export const imageTool: Tool = {
+  path: '/image',
+  title: '图片工具',
+  summary: '压缩转换、裁剪旋转、水印、九宫格、ICO 与 EXIF'
+};
+
+export const colorTool: Tool = {
+  path: '/color',
+  title: '颜色工具',
+  summary: '颜色转换、对比度、调色板、渐变与取色'
+};
+
+export const pdfTool: Tool = {
+  path: '/pdf',
+  title: 'PDF 工具',
+  summary: '合并、拆分、页面编辑、水印与元数据'
+};
+
+export const fileTool: Tool = {
+  path: '/file',
+  title: '文件工具',
+  summary: '十六进制查看、文件哈希与 Office 预览'
+};
+
+export const gifTool: Tool = {
+  path: '/gif',
+  title: 'GIF 合成',
+  summary: '图片序列合成 GIF，视频逐帧转 GIF'
+};
+
+export const audioTool: Tool = {
+  path: '/audio',
+  title: '音频处理',
+  summary: '裁剪、淡入淡出、增益并导出 WAV'
+};
+
+export const captureTool: Tool = {
+  path: '/capture',
+  title: '录制与拍照',
+  summary: '屏幕录制、录音与拍照'
+};
+
+export const ocrTool: Tool = {
+  path: '/ocr',
+  title: '离线 OCR',
+  summary: '本地识别图片文字，首次使用需下载语言包'
+};
+
+export const hardwareTool: Tool = {
+  path: '/hardware',
+  title: '硬件调试',
+  summary: '串口、USB、蓝牙与 MIDI 调试'
+};
+
 export const tools: Tool[] = [
   jsonTool,
   xmlTool,
+  codecTool,
+  textTool,
+  convertTool,
+  generatorTool,
+  keysTool,
   timeTool,
+  clockTool,
   ipTool,
   mailTool,
   iconTool,
   pixelTool,
   svgTool,
+  imageTool,
+  colorTool,
+  pdfTool,
+  fileTool,
+  gifTool,
+  audioTool,
+  captureTool,
+  ocrTool,
+  hardwareTool,
   tweetTool,
   transferTool,
   shellTool,

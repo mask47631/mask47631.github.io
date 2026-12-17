@@ -1,6 +1,6 @@
 # Mask47631 网页工具箱
 
-纯前端网页工具箱：JSON、XML、时间戳、IP 检测、Web Shell 等小工具，打开即用，数据只在浏览器本地处理。
+纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 27 个小工具，打开即用，数据只在浏览器本地处理。
 
 在线使用：<https://mask47631.github.io/>
 
@@ -10,12 +10,27 @@
 | --- | --- | --- | --- |
 | JSON 工具 | `/json` | 格式化、压缩、校验，保留超长整数的原始字面量 | 否 |
 | XML 工具 | `/xml` | 格式化、压缩、校验，保留 XML 声明与 DOCTYPE | 否 |
+| 编码与哈希 | `/codec` | Base64、URL、Unicode 编解码，哈希、HMAC、JWT 解码、AES-GCM 加解密、进制转换 | 否 |
+| 文本处理 | `/text` | 正则测试、文本对比、文本整理、命名风格转换、Markdown 预览 | 否 |
+| 格式转换 | `/convert` | CSV、YAML、TOML、INI 与 JSON 互转，SQL 格式化，CSS / HTML 压缩 | 否 |
+| 生成器 | `/generator` | UUID、随机密码、二维码生成与解析、.gitignore、Cron、Chmod、状态码与端口速查 | 否 |
+| 密钥与证书 | `/keys` | TOTP 动态口令、密钥对生成、X.509 证书解析、PGP 加解密与签名 | 否 |
 | 时间戳工具 | `/timestamp` | 时间戳与日期时间互转，秒/毫秒自动判断 | 否 |
-| IP 检测 | `/ip` | 并列对比多个服务的出口 IP，查询网络类型与风险标记，并做 WebRTC 检测 | 是 |
+| 时区与计时 | `/clock` | 世界时钟、时区换算、日期差与工作日、秒表与番茄钟 | 否 |
+| IP 检测 | `/ip` | 并列对比多个服务的出口 IP，查询网络类型与风险标记，并做 WebRTC、DNS、指纹、性能与网络诊断 | 是 |
 | 邮箱服务器测试 | `/mail` | 填写 SMTP 信息，生成测试邮件命令 | 否 |
 | App 图标生成 | `/app-icons` | 上传一张图片，生成安卓和苹果应用图标并打包下载 | 否 |
 | 像素画 | `/pixel` | 在网格上逐格作画，或上传图片自动像素化 | 否 |
 | SVG 工具 | `/svg` | 改颜色、调尺寸、整理代码并导出 SVG 或 PNG | 否 |
+| 图片工具 | `/image` | 压缩与格式转换、裁剪旋转、水印、九宫格切图、ICO、EXIF | 否 |
+| 颜色工具 | `/color` | 颜色空间互转、对比度、调色板、渐变、图片取色、色盲模拟 | 否 |
+| PDF 工具 | `/pdf` | 合并、拆分、页面编辑、水印与元数据 | 否 |
+| 文件工具 | `/file` | 十六进制查看、文件哈希、docx / xlsx 预览 | 否 |
+| GIF 合成 | `/gif` | 图片序列合成 GIF，视频逐帧转 GIF | 否 |
+| 音频处理 | `/audio` | 裁剪、淡入淡出、增益、归一化并导出 WAV | 否 |
+| 录制与拍照 | `/capture` | 屏幕录制、录音、拍照 | 否 |
+| 离线 OCR | `/ocr` | 在本地识别图片文字；首次使用需联网下载识别引擎与语言包 | 首次是 |
+| 硬件调试 | `/hardware` | 串口、USB、蓝牙与 MIDI 调试 | 否 |
 | 推文媒体下载 | `/tweet-media` | 粘贴推文链接，下载其中的图片和视频 | 是 |
 | 文件互传 | `/p2p` | 两台设备点对点直传文件，不经过服务器 | 默认否 |
 | Web Shell | `/shell` | 在浏览器里连接 SSH 服务器：终端、SFTP | 需本机网关 |
@@ -27,11 +42,49 @@
 - JSON 格式化用自写的解析器重排，不经过 `JSON.parse` 重新序列化，超长整数不会丢精度；出错时提示到第几行第几列。
 - XML 保留声明和 DOCTYPE，含内联文本的元素不会被拆行。
 
+### 编码与哈希
+
+- Base64（文本或文件，UTF-8 安全，可切换 URL-safe）、URL 编码、Unicode 转义互转。
+- 哈希：SHA-1、SHA-256、SHA-384、SHA-512（WebCrypto）和自写的 MD5（只用于校验）；输入可以是文本或文件，输出十六进制与 Base64。
+- HMAC（SHA-1 / 256 / 512）；JWT 解码只解码不验签，并标注是否过期、是否尚未生效。
+- AES-GCM 加解密：PBKDF2-SHA256 迭代 210000 次从口令派生密钥，密文自带盐和 IV。
+- 进制转换用 BigInt，支持大整数、负数、按位宽补零和位运算。
+
+### 文本处理
+
+- 正则测试：匹配高亮，逐条列出位置、捕获组和命名分组，替换预览支持 `$1`、`$<名字>`；内置常用正则。
+- 文本对比：自写行级 diff，统计新增、删除和未变化的行。
+- 文本整理：去重、排序、去空行、加前后缀、行号，以及字符、字节、行、词、汉字、唯一行统计。
+- 命名风格互转；Markdown 预览经 DOMPurify 消毒，脚本不会执行。
+
+### 格式转换
+
+- CSV（按 RFC 4180，自动识别分隔符）、YAML、TOML、INI 与 JSON 双向转换。
+- SQL 格式化与压缩；CSS、HTML、JSON 压缩。不提供 JS 压缩，浏览器端没有可靠的压缩器。
+
+### 生成器
+
+- UUID v4、v7 和随机字符串、密码（`crypto.getRandomValues`，显示熵与强度）。
+- 二维码：生成 SVG / PNG（颜色、纠错等级、边距可调）；解析支持上传图片和摄像头扫描。
+- .gitignore 模板合并、Cron 表达式解析（中文说明与未来执行时间）、Chmod 互转、HTTP 状态码与常用端口速查。
+
+### 密钥与证书
+
+- TOTP：Base32 密钥或 `otpauth://` 链接，显示当前与下一组验证码，可设时间偏移对时；密钥只在内存里。
+- 密钥对：RSA-OAEP、ECDSA、Ed25519（浏览器支持时），导出 PEM 与 JWK，显示公钥指纹。
+- 证书解析：自写 ASN.1 DER 解析，支持 PEM、DER 和证书链，展示有效期、主体备用名称、密钥用法、指纹等。
+- PGP：生成密钥、加密、解密、签名、验签。
+
 ### 时间戳工具
 
 - 实时显示当前时间（秒、毫秒、本地时间、时区偏移）。
 - 时间戳转时间：单位可选自动、秒、毫秒，输出本地时间、ISO UTC、星期和相对时间。
 - 时间转时间戳：按浏览器所在时区解析，拒绝 `2026-02-30` 这类被自动顺延的日期。
+
+### 时区与计时
+
+- 世界时钟（时区列表来自 `Intl`）、多时区换算、日期差与工作日统计。
+- 秒表、倒计时和番茄钟；到点用 Web Audio 合成提示音，可选桌面通知。
 
 ### IP 检测
 
@@ -40,6 +93,10 @@
 - IP 风险：地址类型、数据中心、rdns、RPKI 状态、信任分与滥用评分。
 - 质量与风险都按 IP 查询：各服务返回多个出口 IP 时，每个 IP 各查一遍并分别展示。
 - WebRTC 检测：列出本地地址、经 STUN 的公网地址和中继地址，与出口 IP 不一致时给出提示。
+- DNS（DoH）：并列查询 Cloudflare 与 Google 的 A、AAAA、CNAME、MX、TXT、NS、SOA、PTR，并对比两边结果；默认反查当前出口 IP。
+- 指纹与隐私：Canvas、WebGL、Audio 指纹，字体、navigator、屏幕与存储可用性，汇总成指纹哈希并提示可被用于追踪。
+- 浏览器与环境：User-Agent 解析与 UA-CH、视口信息、本页性能自测（FCP、LCP、CLS、INP）、网络诊断（连接信息、资源计时、导航计时）。
+- 界面：顶部锚点导航、出口 IP 主结论卡片、各服务耗时条、风险汇总，结果可导出为 Markdown 或 JSON。
 - 请求由浏览器直接发往这些服务，没有自建代理，页面不保存任何数据。第三方标记只是数据库判断，不是权威结论。
 
 ### 邮箱服务器测试
@@ -67,6 +124,53 @@
 - 尺寸：改宽高，可锁定比例；文件没有 `viewBox` 时按原宽高补一个，改尺寸才会等比缩放。
 - 导出：复制代码、下载 SVG、导出 PNG（1、2、4、8 倍）；代码可保持原样、格式化或压缩，压缩会去掉标签之间的空白。
 - 缺少 `xmlns` 的文件会自动补上。预览和导出都用 `<img>` 加载，SVG 里的脚本不会执行；文件只在浏览器本地处理，不会上传。
+
+### 图片工具
+
+- 压缩与格式转换（PNG、JPEG、WebP，带质量滑块）、缩放、裁剪、旋转、翻转、文字水印。
+- 九宫格切图；ICO / favicon 生成（自写 ICO 文件头，内嵌多个尺寸的 PNG）。
+- EXIF 查看（自写 JPEG APP1 解析）与去除；去除靠重新编码，会重采样。
+
+### 颜色工具
+
+- HEX、RGB、HSL、HSV、HWB、LAB、LCH、OKLCH 互转；WCAG 2.1 与 APCA 对比度。
+- 调色板、渐变 CSS 生成、图片取色（量化并给出占比）、色盲模拟。
+
+### PDF 工具
+
+- 合并、拆分、删除、重排、旋转页面，加文字水印，读取与写入元数据。
+- 水印用 PDF 内置字体，不支持中文；不做 PDF 转图片，浏览器端没有可靠的渲染方案。
+
+### 文件工具
+
+- 十六进制查看器（跳转偏移、搜索十六进制或文本）；文件哈希（SHA-1、256、512、MD5、CRC32，可与期望值比对）。
+- docx、xlsx / xls / csv 预览；docx 内容经 DOMPurify 消毒后渲染。
+
+### GIF 合成
+
+- 页面内置 GIF89a 编码器（LZW 压缩、256 色）。
+- 图片序列合成；视频逐帧抓取转 GIF，最多 120 帧，是逐帧抓取而不是实时录屏。
+
+### 音频处理
+
+- 解码后裁剪、淡入淡出、增益、归一化、混成单声道、改采样率，波形预览与试听。
+- 只导出 16 位 WAV：浏览器端没有可靠的内置 MP3、AAC 编码器。
+
+### 录制与拍照
+
+- 屏幕录制（可同时录系统声音和麦克风）、录音、拍照（摄像头切换与镜像）。
+- 音视频只在本机处理，不上传、不保存，离开页面即停止所有采集。
+
+### 离线 OCR
+
+- 识别在本地 WebAssembly 中完成，支持简体中文、英文、繁体中文、日文；可上传、拖入或粘贴图片。
+- 首次使用需要联网从公共 CDN（jsDelivr）下载识别引擎、worker 脚本和语言包，之后由浏览器缓存；图片不会上传。
+- 识别结果已去掉汉字之间的多余空格，可直接编辑、复制、下载。
+
+### 硬件调试
+
+- 串口（Web Serial）、USB（WebUSB）、蓝牙（Web Bluetooth）、MIDI（WebMIDI）四个面板，各自收发十六进制或文本并记录日志。
+- Web Serial 与 WebUSB 只有桌面 Chromium 内核支持，Safari、Firefox 不支持；这些接口只在 HTTPS 或 localhost 下可用。
 
 ### 推文媒体下载
 
@@ -185,12 +289,12 @@ npm run gateway              # http://127.0.0.1:7788/shell
 index.html              页面入口
 src/
   main.tsx              应用入口：PWA 注册、404 跳转还原
-  App.tsx               路由
+  App.tsx               路由（体积大的工具页按需加载）
   tools.ts              工具清单
-  pages/                各工具页面
+  pages/                各工具页面；新工具的专属样式在同名 .module.css 里
   components/           通用组件，以及 api/、shell/ 子组件
   hooks/                useTool、useShell、usePageTitle
-  lib/                  纯逻辑：json、xml、time、ip、rtc、mail、icons、pixel、svg、tweet、p2p、api/、shell/
+  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、ocr、hardware、tweet、p2p、api/、shell/
   styles/global.css     全局样式
 server/                 Web Shell 网关（index.mjs、ssh.mjs、build.mjs）
 public/icons/           站点与 PWA 图标
@@ -206,16 +310,19 @@ public/icons/           站点与 PWA 图标
 
 没有后端，所有工具都在浏览器里运行。
 
-- JSON、XML、时间戳、邮箱测试、App 图标生成、像素画、SVG 工具：不保存任何数据，刷新即清空。
-- IP 检测、推文媒体下载：请求由浏览器直接发往第三方服务，页面不保存结果。
+- 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、密钥与证书、时间戳、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、PDF、文件、GIF、音频、录制与拍照、硬件调试。
+- 时区与计时：只把选中的时区名存到浏览器 localStorage（`clock:zones`、`clock:targets`）。
+- 离线 OCR：首次使用从公共 CDN 下载识别引擎和语言包，由浏览器缓存（语言包在 IndexedDB 里）；图片不上传。
+- IP 检测、推文媒体下载：请求由浏览器直接发往第三方服务，页面不保存结果。IP 检测还会向 Cloudflare 和 Google 的 DoH 解析器发查询。
 - 文件互传：文件只在两台设备之间传输，不落盘、不经过服务器。
 - Web Shell：服务器列表、常用命令、设置和已信任主机指纹保存在浏览器 localStorage（`webshell.*`）。凭据默认只留在内存，刷新即失；勾选“记住凭据”后用主密码加密保存（PBKDF2-SHA256 210000 次迭代派生 AES-GCM 256 位密钥）。主密码不上传，忘记后只能重置，已保存的凭据全部作废。导出配置时若勾选包含凭据，文件里的密码和私钥是明文。
 - HTTP / WS 调试：请求列表、草稿和变量保存在浏览器 localStorage（`apiclient.*`），其中的认证信息是明文。multipart 和二进制请求体里的文件不保存，刷新后需要重新选择。
 
 ## 技术栈
 
-- 前端：React 19、React Router 8、TypeScript、Vite 8、vite-plugin-pwa（PWA 离线可用与自动更新）、xterm.js、fflate
-- 网关：Node.js、`ws`、`ssh2`；用 esbuild 打包后通过 Node 单文件程序（SEA）注入成单个可执行文件
+- 前端：React 19、React Router 8、TypeScript、Vite 8、vite-plugin-pwa（PWA 离线可用与自动更新）、xterm.js、fflate。
+- 按需加载的库：openpgp（PGP）、pdf-lib（PDF）、mammoth 与 SheetJS（Office 预览）、tesseract.js（OCR）、yaml 与 smol-toml（格式转换）、qrcode 与 jsQR（二维码）、marked 与 DOMPurify（Markdown 与消毒）。
+- 网关：Node.js、`ws`、`ssh2`；用 esbuild 打包后通过 Node 单文件程序（SEA）注入成单个可执行文件。
 
 ## 许可证
 

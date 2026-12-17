@@ -1,0 +1,288 @@
+/* 颜色工具的补充样式，基础样式复用 global.css */
+
+/* 顶部分段按钮 */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.segBtn {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.segBtn:hover {
+  border-color: var(--fg);
+}
+
+.segBtn.segOn {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.segBtn:focus-visible,
+.swatch:focus-visible,
+.canvas:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* 颜色输入 */
+.colorField {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.colorLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.colorText {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 var(--mono);
+}
+
+.colorText:focus-visible,
+.stopRow input:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -1px;
+}
+
+.rowNote {
+  flex: 1 0 100%;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--error);
+}
+
+/* 大色块预览 */
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 96px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.previewHex {
+  font: 600 20px/1.4 var(--mono);
+}
+
+.previewNote {
+  font-size: 13px;
+}
+
+/* 对比度 */
+.ratio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.ratioValue {
+  font: 600 28px/1.2 var(--mono);
+}
+
+.ratioNote {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.contrastPreview {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.contrastPreview p {
+  margin: 0;
+}
+
+.contrastLarge {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.contrastPreview .contrastBody {
+  margin-top: 8px;
+}
+
+/* 调色板色块 */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: 12px/1.4 var(--mono);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.swatch:hover {
+  border-color: var(--fg);
+}
+
+.swatchLabel {
+  font-family: var(--sans);
+}
+
+.schemeNote {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* 渐变 */
+.gradientPreview {
+  height: 160px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stopRow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 84px auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.stopRow input[type='color'] {
+  width: 40px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.stopPosition {
+  flex: none;
+  width: 84px;
+}
+
+.range {
+  width: 100%;
+}
+
+/* 图片取色 */
+.canvasWrap {
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.pickedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pickedSwatch {
+  flex: none;
+  width: 40px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.pickedValue {
+  font: 14px/1.5 var(--mono);
+}
+
+/* 色盲模拟 */
+.visionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.visionHead {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.visionText {
+  min-height: 120px;
+  font: 14px/1.5 var(--mono);
+}
+
+@media (min-width: 640px) {
+  .visionGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .colorText {
+    font-size: 14px;
+  }
+
+  .visionText {
+    font-size: 13px;
+  }
+}

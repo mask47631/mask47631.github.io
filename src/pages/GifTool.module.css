@@ -1,0 +1,157 @@
+/* 帧列表：窄屏每帧一行，宽屏也是一行但内容更宽松 */
+.frames {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 10px;
+}
+
+.frame + .frame {
+  border-top: 1px solid var(--line);
+}
+
+.frameIndex {
+  flex: none;
+  width: 24px;
+  font: 13px/1.4 var(--mono);
+  color: var(--muted);
+  text-align: right;
+}
+
+.thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  object-fit: contain;
+}
+
+.frameMeta {
+  display: flex;
+  flex: 1 1 140px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.frameName {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.frameInfo {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.frameDelay {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.frameDelay input {
+  width: 84px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+
+.frameDelay input:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: -1px;
+}
+
+.frameDelayLabel {
+  display: none;
+}
+
+.frameMoves {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.videoInfo {
+  margin-bottom: 12px;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.numberInput {
+  width: 96px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+
+.numberInput:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: -1px;
+}
+
+.preview {
+  margin-top: 12px;
+}
+
+.preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+@media (min-width: 640px) {
+  .frameDelayLabel {
+    display: inline;
+  }
+
+  .frame {
+    flex-wrap: nowrap;
+  }
+}

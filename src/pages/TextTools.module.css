@@ -1,0 +1,311 @@
+/* 文本处理页面：只使用 global.css 里的变量，保持黑白极简风格 */
+
+.tabs {
+  margin-bottom: 8px;
+  overflow-x: auto;
+}
+
+/* 标签 + 输入框（正则、替换内容、前后缀） */
+.input {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 var(--mono);
+}
+
+.input:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: -1px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* 紧跟在输入框下面的工具栏需要上边距 */
+.gapTop {
+  margin-top: 8px;
+}
+
+.hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+/* 正则高亮结果 */
+.highlight {
+  margin: 0 0 12px;
+  padding: 12px;
+  max-height: 360px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: auto;
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* 匹配列表 */
+.matchList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.matchItem {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.matchHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.matchIndex {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.matchPos {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.matchText {
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.groupList {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.groupName {
+  color: var(--muted);
+  font: 13px/1.5 var(--mono);
+}
+
+.groupValue {
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* 文本对比 */
+.diffList {
+  margin: 0;
+  padding: 4px 0;
+  max-height: 60vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+  font: 13px/1.6 var(--mono);
+  list-style: none;
+}
+
+.diffRow {
+  display: grid;
+  grid-template-columns: 16px 32px 32px minmax(0, 1fr);
+  gap: 0 8px;
+  min-height: 1.6em;
+  padding: 0 8px;
+}
+
+.diffRow.isAdd {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+
+.diffRow.isRemove {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+}
+
+.diffSign {
+  text-align: center;
+  font-weight: 600;
+}
+
+.diffNo {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.diffText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 统计面板 */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.statLabel {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.statValue {
+  display: block;
+  font: 600 18px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* 复选框 */
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* Markdown 预览 */
+.preview {
+  min-height: 240px;
+  max-height: 60vh;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.preview > :first-child {
+  margin-top: 0;
+}
+
+.preview > :last-child {
+  margin-bottom: 0;
+}
+
+.preview h1,
+.preview h2,
+.preview h3,
+.preview h4,
+.preview h5,
+.preview h6 {
+  margin: 16px 0 8px;
+  line-height: 1.4;
+}
+
+.preview p,
+.preview ul,
+.preview ol,
+.preview blockquote,
+.preview pre,
+.preview table {
+  margin: 0 0 12px;
+}
+
+.preview ul,
+.preview ol {
+  padding-left: 20px;
+}
+
+.preview a {
+  color: var(--fg);
+}
+
+.preview code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  font: 13px/1.5 var(--mono);
+}
+
+.preview pre {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.preview pre code {
+  padding: 0;
+  background: none;
+}
+
+.preview blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+
+.preview img {
+  max-width: 100%;
+  height: auto;
+}
+
+.preview hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.preview th,
+.preview td {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+@media (min-width: 900px) {
+  .preview {
+    min-height: 420px;
+  }
+}

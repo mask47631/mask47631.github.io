@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 import ToolPage from './components/ToolPage';
 import ApiClient from './pages/ApiClient';
@@ -14,8 +14,27 @@ import Timestamp from './pages/Timestamp';
 import TweetMedia from './pages/TweetMedia';
 import { jsonTool, xmlTool } from './tools';
 
-// 终端模拟器体积较大，按需加载
+// 体积较大的页面按需加载
 const WebShell = lazy(() => import('./pages/WebShell'));
+const Codec = lazy(() => import('./pages/Codec'));
+const TextTools = lazy(() => import('./pages/TextTools'));
+const Convert = lazy(() => import('./pages/Convert'));
+const Generator = lazy(() => import('./pages/Generator'));
+const Keys = lazy(() => import('./pages/Keys'));
+const Clock = lazy(() => import('./pages/Clock'));
+const ImageTool = lazy(() => import('./pages/ImageTool'));
+const ColorTool = lazy(() => import('./pages/ColorTool'));
+const PdfTool = lazy(() => import('./pages/PdfTool'));
+const FileTool = lazy(() => import('./pages/FileTool'));
+const GifTool = lazy(() => import('./pages/GifTool'));
+const AudioTool = lazy(() => import('./pages/AudioTool'));
+const Capture = lazy(() => import('./pages/Capture'));
+const Ocr = lazy(() => import('./pages/Ocr'));
+const Hardware = lazy(() => import('./pages/Hardware'));
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<p className="status">正在加载…</p>}>{children}</Suspense>;
+}
 
 export default function App() {
   return (
@@ -32,6 +51,21 @@ export default function App() {
       <Route path="timestamp" element={<Timestamp />} />
       <Route path="ip" element={<IpCheck />} />
       <Route path="api" element={<ApiClient />} />
+      <Route path="codec" element={<Lazy><Codec /></Lazy>} />
+      <Route path="text" element={<Lazy><TextTools /></Lazy>} />
+      <Route path="convert" element={<Lazy><Convert /></Lazy>} />
+      <Route path="generator" element={<Lazy><Generator /></Lazy>} />
+      <Route path="keys" element={<Lazy><Keys /></Lazy>} />
+      <Route path="clock" element={<Lazy><Clock /></Lazy>} />
+      <Route path="image" element={<Lazy><ImageTool /></Lazy>} />
+      <Route path="color" element={<Lazy><ColorTool /></Lazy>} />
+      <Route path="pdf" element={<Lazy><PdfTool /></Lazy>} />
+      <Route path="file" element={<Lazy><FileTool /></Lazy>} />
+      <Route path="gif" element={<Lazy><GifTool /></Lazy>} />
+      <Route path="audio" element={<Lazy><AudioTool /></Lazy>} />
+      <Route path="capture" element={<Lazy><Capture /></Lazy>} />
+      <Route path="ocr" element={<Lazy><Ocr /></Lazy>} />
+      <Route path="hardware" element={<Lazy><Hardware /></Lazy>} />
       <Route
         path="shell"
         element={

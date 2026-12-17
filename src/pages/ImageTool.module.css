@@ -1,0 +1,116 @@
+/* 设置与预览并排的布局，窄屏上下排列 */
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.actions {
+  margin-top: 12px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* 全局的 .field-block input 会给滑块加边框和内边距，这里去掉 */
+.rangeField input[type='range'] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.preview {
+  margin-top: 12px;
+}
+
+.preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* 原图预览，裁剪框按百分比叠在上面 */
+.cropStage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  line-height: 0;
+}
+
+.cropStage img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+}
+
+.cropBox {
+  position: absolute;
+  border: 1px solid var(--bg);
+  outline: 1px solid var(--fg);
+  /* 框外压暗 */
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  text-align: center;
+}
+
+.tiles img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.tileName {
+  display: block;
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

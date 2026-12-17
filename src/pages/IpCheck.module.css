@@ -1,0 +1,337 @@
+/* IP 检测页面的新增样式，只用全局 CSS 变量，保持黑白极简、移动端优先 */
+
+.section {
+  scroll-margin-top: 72px;
+}
+
+/* 锚点导航：移动端横向滚动，宽屏吸顶 */
+.nav {
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.navList {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.navLink {
+  display: block;
+  padding: 8px 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navLink:hover,
+.navLink:focus-visible {
+  border-bottom-color: var(--fg);
+  color: var(--fg);
+}
+
+@media (min-width: 768px) {
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+}
+
+/* 出口 IP 主结论 */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.heroItem {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.heroHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.heroIp {
+  min-width: 0;
+  font: 600 20px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--fg);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.heroMeta {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .hero {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .heroIp {
+    font-size: 24px;
+  }
+}
+
+/* 各服务一致性进度 */
+.progress {
+  display: flex;
+  height: 6px;
+  margin-top: 16px;
+  border-radius: var(--radius);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.progressOk,
+.progressFail,
+.progressWait {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.progressOk {
+  background: var(--fg);
+}
+
+.progressFail {
+  background: var(--error);
+}
+
+.progressWait {
+  background: var(--line);
+}
+
+.progressText {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 紧凑表格 */
+.tableWrap {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.mono {
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.rowFailed td {
+  color: var(--muted);
+}
+
+.cellNote {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--error);
+}
+
+.elapsed {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.bar {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: var(--radius);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+}
+
+/* 标签三态：命中用全局的 is-hit，这里补未知与未命中 */
+.tag.tagUnknown {
+  border-style: dashed;
+}
+
+.tag.tagNo {
+  opacity: 0.7;
+}
+
+.tag.tagGood {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.tag.tagFair {
+  border-color: var(--fg);
+  color: var(--fg);
+}
+
+.tag.tagPoor {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.riskSummary {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.riskSummary.isHit {
+  color: var(--error);
+}
+
+/* DNS 查询 */
+.dnsForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.input {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+
+.input:focus-visible {
+  border-color: var(--fg);
+  outline: none;
+}
+
+.compare {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--ok);
+}
+
+.compare.isDifferent {
+  color: var(--error);
+}
+
+/* 综合指纹 */
+.composite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.compositeLabel {
+  flex: 1 1 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.compositeValue {
+  flex: 1 1 200px;
+  min-width: 0;
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+/* 导出 */
+.export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.exportNote {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.exportError {
+  font-size: 13px;
+  color: var(--error);
+}
+
+.subhead {
+  margin: 16px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
