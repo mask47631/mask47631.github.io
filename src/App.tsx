@@ -29,7 +29,6 @@ const FileTool = lazy(() => import('./pages/FileTool'));
 const GifTool = lazy(() => import('./pages/GifTool'));
 const AudioTool = lazy(() => import('./pages/AudioTool'));
 const Capture = lazy(() => import('./pages/Capture'));
-const Ocr = lazy(() => import('./pages/Ocr'));
 const Hardware = lazy(() => import('./pages/Hardware'));
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -64,7 +63,6 @@ export default function App() {
       <Route path="gif" element={<Lazy><GifTool /></Lazy>} />
       <Route path="audio" element={<Lazy><AudioTool /></Lazy>} />
       <Route path="capture" element={<Lazy><Capture /></Lazy>} />
-      <Route path="ocr" element={<Lazy><Ocr /></Lazy>} />
       <Route path="hardware" element={<Lazy><Hardware /></Lazy>} />
       <Route
         path="shell"

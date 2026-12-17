@@ -162,12 +162,6 @@ export const captureTool: Tool = {
   summary: '屏幕录制、录音与拍照'
 };
 
-export const ocrTool: Tool = {
-  path: '/ocr',
-  title: '离线 OCR',
-  summary: '本地识别图片文字，首次使用需下载语言包'
-};
-
 export const hardwareTool: Tool = {
   path: '/hardware',
   title: '硬件调试',
@@ -196,7 +190,6 @@ export const tools: Tool[] = [
   gifTool,
   audioTool,
   captureTool,
-  ocrTool,
   hardwareTool,
   tweetTool,
   transferTool,

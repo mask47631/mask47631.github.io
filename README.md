@@ -1,6 +1,6 @@
 # Mask47631 网页工具箱
 
-纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 27 个小工具，打开即用，数据只在浏览器本地处理。
+纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 26 个小工具，打开即用，数据只在浏览器本地处理。
 
 在线使用：<https://mask47631.github.io/>
 
@@ -29,7 +29,6 @@
 | GIF 合成 | `/gif` | 图片序列合成 GIF，视频逐帧转 GIF | 否 |
 | 音频处理 | `/audio` | 裁剪、淡入淡出、增益、归一化并导出 WAV | 否 |
 | 录制与拍照 | `/capture` | 屏幕录制、录音、拍照 | 否 |
-| 离线 OCR | `/ocr` | 在本地识别图片文字；首次使用需联网下载识别引擎与语言包 | 首次是 |
 | 硬件调试 | `/hardware` | 串口、USB、蓝牙与 MIDI 调试 | 否 |
 | 推文媒体下载 | `/tweet-media` | 粘贴推文链接，下载其中的图片和视频 | 是 |
 | 文件互传 | `/p2p` | 两台设备点对点直传文件，不经过服务器 | 默认否 |
@@ -161,12 +160,6 @@
 - 屏幕录制（可同时录系统声音和麦克风）、录音、拍照（摄像头切换与镜像）。
 - 音视频只在本机处理，不上传、不保存，离开页面即停止所有采集。
 
-### 离线 OCR
-
-- 识别在本地 WebAssembly 中完成，支持简体中文、英文、繁体中文、日文；可上传、拖入或粘贴图片。
-- 首次使用需要联网从公共 CDN（jsDelivr）下载识别引擎、worker 脚本和语言包，之后由浏览器缓存；图片不会上传。
-- 识别结果已去掉汉字之间的多余空格，可直接编辑、复制、下载。
-
 ### 硬件调试
 
 - 串口（Web Serial）、USB（WebUSB）、蓝牙（Web Bluetooth）、MIDI（WebMIDI）四个面板，各自收发十六进制或文本并记录日志。
@@ -294,7 +287,7 @@ src/
   pages/                各工具页面；新工具的专属样式在同名 .module.css 里
   components/           通用组件，以及 api/、shell/ 子组件
   hooks/                useTool、useShell、usePageTitle
-  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、ocr、hardware、tweet、p2p、api/、shell/
+  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、pdf、hex、office、gif、audio、capture、hardware、tweet、p2p、api/、shell/
   styles/global.css     全局样式
 server/                 Web Shell 网关（index.mjs、ssh.mjs、build.mjs）
 public/icons/           站点与 PWA 图标
@@ -312,7 +305,6 @@ public/icons/           站点与 PWA 图标
 
 - 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、密钥与证书、时间戳、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、PDF、文件、GIF、音频、录制与拍照、硬件调试。
 - 时区与计时：只把选中的时区名存到浏览器 localStorage（`clock:zones`、`clock:targets`）。
-- 离线 OCR：首次使用从公共 CDN 下载识别引擎和语言包，由浏览器缓存（语言包在 IndexedDB 里）；图片不上传。
 - IP 检测、推文媒体下载：请求由浏览器直接发往第三方服务，页面不保存结果。IP 检测还会向 Cloudflare 和 Google 的 DoH 解析器发查询。
 - 文件互传：文件只在两台设备之间传输，不落盘、不经过服务器。
 - Web Shell：服务器列表、常用命令、设置和已信任主机指纹保存在浏览器 localStorage（`webshell.*`）。凭据默认只留在内存，刷新即失；勾选“记住凭据”后用主密码加密保存（PBKDF2-SHA256 210000 次迭代派生 AES-GCM 256 位密钥）。主密码不上传，忘记后只能重置，已保存的凭据全部作废。导出配置时若勾选包含凭据，文件里的密码和私钥是明文。
@@ -321,7 +313,7 @@ public/icons/           站点与 PWA 图标
 ## 技术栈
 
 - 前端：React 19、React Router 8、TypeScript、Vite 8、vite-plugin-pwa（PWA 离线可用与自动更新）、xterm.js、fflate。
-- 按需加载的库：openpgp（PGP）、pdf-lib（PDF）、mammoth 与 SheetJS（Office 预览）、tesseract.js（OCR）、yaml 与 smol-toml（格式转换）、qrcode 与 jsQR（二维码）、marked 与 DOMPurify（Markdown 与消毒）。
+- 按需加载的库：openpgp（PGP）、pdf-lib（PDF）、mammoth 与 SheetJS（Office 预览）、yaml 与 smol-toml（格式转换）、qrcode 与 jsQR（二维码）、marked 与 DOMPurify（Markdown 与消毒）。
 - 网关：Node.js、`ws`、`ssh2`；用 esbuild 打包后通过 Node 单文件程序（SEA）注入成单个可执行文件。
 
 ## 许可证
