@@ -265,7 +265,8 @@ export type IpQuality = {
 };
 
 // ipregistry 的公开试用 key，额度由所有使用者共用，可能被限流
-const QUALITY_URL = 'https://api.ipregistry.co/?key=tryout';
+const QUALITY_URL = 'https://api.ipregistry.co';
+const QUALITY_KEY = 'tryout';
 
 const NETWORK_TYPES: Record<string, string> = {
   isp: '运营商（ISP）',
@@ -296,7 +297,7 @@ export function networkTypeLabel(type: string): string {
   return NETWORK_TYPES[value.toLowerCase()] ?? value;
 }
 
-function parseQuality(body: string): IpQuality {
+function parseQuality(body: string, ip: string): IpQuality {
   const data = json(body);
   // 缺少安全字段时不能当成"全部未命中"
   if (!data.security || typeof data.security !== 'object') throw new Error('服务没有返回质量信息');
@@ -306,7 +307,8 @@ function parseQuality(body: string): IpQuality {
   const security = record(data.security);
   const asn = text(connection.asn);
   return {
-    ip: ipOf(data.ip),
+    // 查询时已经带了 IP，响应里没回显就用查询用的那个
+    ip: normalizeIp(text(data.ip)) ?? ip,
     networkType: text(company.type) || text(connection.type),
     company: text(company.name),
     asn: asn ? `AS${asn}` : '',
@@ -315,10 +317,13 @@ function parseQuality(body: string): IpQuality {
   };
 }
 
-/** 查询出口 IP 的网络类型和风险标记 */
-export async function fetchQuality(signal: AbortSignal): Promise<IpQuality> {
-  const { body } = await request(QUALITY_URL, signal);
-  return parseQuality(body);
+/** 按 IP 查询网络类型和风险标记 */
+export async function fetchQuality(ip: string, signal: AbortSignal): Promise<IpQuality> {
+  const { body } = await request(
+    `${QUALITY_URL}/${encodeURIComponent(ip)}?key=${QUALITY_KEY}`,
+    signal
+  );
+  return parseQuality(body, ip);
 }
 
 // ---------- ip.net.coffee 的 IP 风险接口 ----------

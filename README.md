@@ -38,6 +38,7 @@
 - 同时请求 12 个出口 IP 服务（ipify、ipinfo、ipwho.is、geojs、Cloudflare、icanhazip、AWS、seeip、ident.me、ip.sb、db-ip、ipip.net），按 IP 分组对比；结果不一致时提示可能是双栈、代理或分流。
 - IP 质量：网络类型、公司、ASN、任播与风险标记（VPN、代理、Tor、机房、滥用等）。
 - IP 风险：地址类型、数据中心、rdns、RPKI 状态、信任分与滥用评分。
+- 质量与风险都按 IP 查询：各服务返回多个出口 IP 时，每个 IP 各查一遍并分别展示。
 - WebRTC 检测：列出本地地址、经 STUN 的公网地址和中继地址，与出口 IP 不一致时给出提示。
 - 请求由浏览器直接发往这些服务，没有自建代理，页面不保存任何数据。第三方标记只是数据库判断，不是权威结论。
 
