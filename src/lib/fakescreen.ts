@@ -22,11 +22,16 @@ export type FakeScreenConfig = {
   /** 底部文字 */
   updateSubtitle: string;
 
-  // 蓝屏画面
+  // 蓝屏画面：表情、正文、进度，底部左边二维码、右边三行提示
   bsodFace: string;
   /** 正文，每行一段 */
   bsodBody: string;
-  bsodSearchHint: string;
+  /** 底部提示第一行 */
+  bsodInfo: string;
+  /** 底部提示第二行 */
+  bsodSupport: string;
+  /** 停止代码前面的标签 */
+  bsodStopLabel: string;
   bsodStopCode: string;
 
   /** 百分比后面的文字，如「完成」 */
@@ -72,14 +77,16 @@ export const DEFAULT_CONFIG: FakeScreenConfig = {
   updateSubtitle: '您的电脑将重启几次',
   updateFooter: '请不要关闭您的计算机',
   bsodFace: ':(',
-  bsodBody: '你的电脑遇到问题，需要重新启动。\n我们只收集某些错误信息，然后为你重新启动。',
-  bsodSearchHint: '有关详细信息，你可以稍后在线搜索：',
+  bsodBody: '你的电脑遇到问题，需要重新启动。我们正在收集一些错误信息，然后将为你重新启动。',
+  bsodInfo: '有关此问题和可能的解决方法的更多信息，请访问',
+  bsodSupport: '如果你致电支持人员，请向他们提供以下信息：',
+  bsodStopLabel: '停止代码',
   bsodStopCode: 'CRITICAL_PROCESS_DIED',
   percentSuffix: UPDATE_SUFFIX,
-  showQr: false,
+  showQr: true,
   qrText: 'https://www.windows.com/stopcode',
-  qrCaption: '有关详细信息，请扫描二维码。',
-  qrSize: 14,
+  qrCaption: '',
+  qrSize: 7.5,
   qrDark: '#ffffff',
   qrLight: '#006dae',
   auto: true,
@@ -154,22 +161,30 @@ export const COLOR_PRESETS: ColorPreset[] = [
 
 export const SPEED_MIN = 0.1;
 export const SPEED_MAX = 20;
-export const QR_SIZE_MIN = 6;
+export const QR_SIZE_MIN = 4;
 export const QR_SIZE_MAX = 40;
 export const SCALE_MIN = 0.6;
 export const SCALE_MAX = 1.6;
 
 /**
- * 切换模式。后缀只在还是默认值（空、「完成」或「完成。」）时跟着模式变，
- * 用户自己改过的后缀保持原样。
+ * 切换模式。百分比后缀和背景色只在还是默认值时跟着模式变：
+ * 系统更新用「完成。」和 #006dae，蓝屏用「完成」和 #0078d7；
+ * 用户自己改过的保持原样。
  */
 export function switchMode(config: FakeScreenConfig, mode: ScreenMode): FakeScreenConfig {
-  const current = config.percentSuffix.trim();
-  const untouched = current === '' || current === BSOD_SUFFIX || current === UPDATE_SUFFIX;
+  const updateBlue = '#006dae';
+  const bsodBlue = '#0078d7';
+  const suffix = config.percentSuffix.trim();
+  const suffixUntouched = suffix === '' || suffix === BSOD_SUFFIX || suffix === UPDATE_SUFFIX;
+  const background = mode === 'bsod' ? bsodBlue : updateBlue;
+  const follow = (value: string): string =>
+    value.toLowerCase() === updateBlue || value.toLowerCase() === bsodBlue ? background : value;
   return {
     ...config,
     mode,
-    percentSuffix: untouched ? (mode === 'bsod' ? BSOD_SUFFIX : UPDATE_SUFFIX) : config.percentSuffix
+    percentSuffix: suffixUntouched ? (mode === 'bsod' ? BSOD_SUFFIX : UPDATE_SUFFIX) : config.percentSuffix,
+    background: follow(config.background),
+    qrLight: follow(config.qrLight)
   };
 }
 

@@ -92,33 +92,34 @@ function BsodScreen({
   percent: number;
   qr: string;
 }) {
+  const caption = config.qrCaption.trim();
   return (
     <div className={styles.bsod}>
       <p className={styles.face}>{config.bsodFace}</p>
       {splitLines(config.bsodBody).map((line, index) => (
-        <p className={styles.line} key={index}>
+        <p className={styles.title} key={index}>
           {line}
         </p>
       ))}
-      <p className={styles.hint}>
-        {config.bsodSearchHint}
-        <br />
-        {config.bsodStopCode}
+      <p className={styles.progress} style={{ color: config.accent }}>
+        {percentLabel(percent, config.percentSuffix)}
       </p>
-      {config.showQr && qr !== '' && (
-        <div className={styles.qrRow}>
+      <div className={styles.bottom}>
+        {config.showQr && qr !== '' && (
           <img
             className={styles.qr}
             src={qr}
             alt="二维码"
             style={{ width: `${config.qrSize}cqmin` }}
           />
-          <p className={styles.qrCaption}>{config.qrCaption}</p>
+        )}
+        <div className={styles.info}>
+          <p>{config.bsodInfo}</p>
+          <p>{config.bsodSupport}</p>
+          <p>{`${config.bsodStopLabel}: ${config.bsodStopCode}`}</p>
+          {caption !== '' && <p>{caption}</p>}
         </div>
-      )}
-      <p className={styles.hint} style={{ color: config.accent }}>
-        {percentLabel(percent, config.percentSuffix)}
-      </p>
+      </div>
     </div>
   );
 }
@@ -378,8 +379,16 @@ export default function FakeScreen() {
                   <textarea value={config.bsodBody} onChange={(event) => set('bsodBody', event.target.value)} />
                 </label>
                 <label className="field-block field-wide">
-                  搜索提示
-                  <input value={config.bsodSearchHint} onChange={(event) => set('bsodSearchHint', event.target.value)} />
+                  提示第一行
+                  <input value={config.bsodInfo} onChange={(event) => set('bsodInfo', event.target.value)} />
+                </label>
+                <label className="field-block field-wide">
+                  提示第二行
+                  <input value={config.bsodSupport} onChange={(event) => set('bsodSupport', event.target.value)} />
+                </label>
+                <label className="field-block field-wide">
+                  停止代码标签
+                  <input value={config.bsodStopLabel} onChange={(event) => set('bsodStopLabel', event.target.value)} />
                 </label>
               </div>
             )}
@@ -452,7 +461,11 @@ export default function FakeScreen() {
             </label>
             <label className="field-block">
               说明文字
-              <input value={config.qrCaption} onChange={(event) => set('qrCaption', event.target.value)} />
+              <input
+                value={config.qrCaption}
+                onChange={(event) => set('qrCaption', event.target.value)}
+                placeholder="留空则不显示"
+              />
             </label>
             <label className="field-block">
               大小 {config.qrSize}%
@@ -461,7 +474,7 @@ export default function FakeScreen() {
                 type="range"
                 min={QR_SIZE_MIN}
                 max={QR_SIZE_MAX}
-                step={1}
+                step={0.5}
                 value={config.qrSize}
                 onChange={(event) => set('qrSize', Number(event.target.value))}
               />

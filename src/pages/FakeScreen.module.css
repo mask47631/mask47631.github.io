@@ -152,41 +152,42 @@
   margin: 0;
 }
 
-/* ---------- 蓝屏画面 ---------- */
+/* ---------- 蓝屏画面（版式参考 toolv.com 的假蓝屏） ---------- */
 
 .bsod {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3cqmin;
   width: 100%;
   height: 100%;
-  padding: 6cqmin 12cqmin;
+  padding: 0 10%;
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', var(--sans);
 }
 
+/* 尺寸按 1080p 下 16px 的基准换算成屏幕短边的百分比；预览区太小时保底几个像素 */
 .face {
-  font-size: calc(16cqmin * var(--scale, 1));
-  font-weight: 300;
+  margin: 0 0 calc(1.48cqmin * var(--scale, 1));
+  font-size: calc(11.85cqmin * var(--scale, 1));
   line-height: 1;
 }
 
-.line {
-  margin: 0;
-  font-size: calc(3.6cqmin * var(--scale, 1));
-  line-height: 1.5;
+.title {
+  margin: 0 0 calc(1.48cqmin * var(--scale, 1));
+  font-size: max(11px, calc(2.59cqmin * var(--scale, 1)));
+  font-weight: 300;
 }
 
-.hint {
-  margin: 0;
-  font-size: calc(3cqmin * var(--scale, 1));
-  line-height: 1.5;
+.progress {
+  margin: calc(2.96cqmin * var(--scale, 1)) 0;
+  font-size: max(10px, calc(1.85cqmin * var(--scale, 1)));
 }
 
-.qrRow {
+/* 底部：左边二维码，右边提示信息，两者底边对齐 */
+.bottom {
   display: flex;
-  align-items: center;
-  gap: 3cqmin;
-  margin-top: 2cqmin;
+  align-items: flex-end;
+  gap: calc(2.22cqmin * var(--scale, 1));
+  margin-top: calc(2.22cqmin * var(--scale, 1));
 }
 
 .qr {
@@ -196,11 +197,15 @@
   image-rendering: pixelated;
 }
 
-.qrCaption {
-  margin: 0;
-  font-size: calc(2.4cqmin * var(--scale, 1));
-  line-height: 1.5;
+.info {
+  opacity: 0.9;
+  font-size: max(9px, calc(0.96cqmin * var(--scale, 1)));
+  line-height: 1.8;
   overflow-wrap: anywhere;
+}
+
+.info p {
+  margin: 0;
 }
 
 /* ---------- 控制区 ---------- */
