@@ -1,0 +1,79 @@
+/* JSON 工具：JSONPath 结果列表、Schema 错误列表与代码文本框 */
+
+.code {
+  min-height: 260px;
+}
+
+.results {
+  max-height: 430px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.match {
+  padding: 10px 12px;
+}
+
+.match + .match {
+  border-top: 1px solid var(--line);
+}
+
+.matchHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.matchPath {
+  font: 13px/1.5 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.value {
+  margin: 0;
+  font: 13px/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.issues {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 8px 12px;
+}
+
+.issue + .issue {
+  border-top: 1px solid var(--line);
+}
+
+.issuePath {
+  font: 13px/1.5 var(--mono);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.issueMessage {
+  flex: 1;
+  min-width: 180px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.issueKeyword {
+  font: 12px/1.5 var(--mono);
+  color: var(--muted);
+}

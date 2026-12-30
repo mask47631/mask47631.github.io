@@ -1,0 +1,270 @@
+/* 设备与显示器测试：纯色全屏、虚拟键盘、手柄与麦克风电平 */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 8px 0;
+}
+
+.rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.rowLabel {
+  flex: 0 0 96px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.rowValue {
+  flex: 1;
+  min-width: 160px;
+  font: 14px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  cursor: pointer;
+  user-select: none;
+}
+
+.overlayHint {
+  font-size: 13px;
+  opacity: 0.85;
+  animation: hintFade 4s ease forwards;
+}
+
+.overlay:hover .overlayHint {
+  animation: none;
+  opacity: 0.9;
+}
+
+@keyframes hintFade {
+  0%,
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.motion {
+  position: relative;
+  height: 24px;
+  margin-top: 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.motionDot {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--fg);
+  animation: motionSlide 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes motionSlide {
+  from {
+    left: 2px;
+  }
+  to {
+    left: calc(100% - 22px);
+  }
+}
+
+.keyboard {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.keyRow {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+  min-width: max-content;
+}
+
+.keyRow:last-child {
+  margin-bottom: 0;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  font: 12px/1 var(--sans);
+  white-space: nowrap;
+}
+
+.keyWide {
+  min-width: 58px;
+}
+
+.keyOn {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.pad {
+  margin-bottom: 20px;
+  padding-bottom: 4px;
+}
+
+.pad + .pad {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.padHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.padName {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.padMeta {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.axes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.axes li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.axisLabel {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.axisTrack {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.axisFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--fg);
+  border-radius: 4px;
+}
+
+.axisValue {
+  font: 13px/1.5 var(--mono);
+  text-align: right;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+
+.padButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  font: 12px/1.2 var(--mono);
+}
+
+.padButton span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.padButtonOn {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.padButtonOn span {
+  color: var(--bg);
+}
+
+.mic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.micBar {
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.micFill {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transition: width 0.05s linear;
+}
+
+.micValue {
+  flex: 0 0 48px;
+  font: 14px/1.5 var(--mono);
+  text-align: right;
+}

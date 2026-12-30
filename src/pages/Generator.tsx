@@ -750,6 +750,7 @@ function GitignorePanel() {
 }
 
 function CronPanel() {
+  const { state: copyState, copy } = useCopy();
   const [expression, setExpression] = useState('0 9 * * *');
   const [countText, setCountText] = useState('5');
   const parsed = useMemo(() => parseCron(expression), [expression]);
@@ -847,6 +848,13 @@ function CronPanel() {
                 <li className="ip-row" key={date.getTime()}>
                   <code className="ip-value">{formatRun(date)}</code>
                   <span className="ip-meta">第 {index + 1} 次</span>
+                  <button
+                    type="button"
+                    className="btn btn-small"
+                    onClick={() => void copy(`cron-${index}`, formatRun(date))}
+                  >
+                    {copyLabel(copyState, `cron-${index}`)}
+                  </button>
                 </li>
               ))}
             </ul>

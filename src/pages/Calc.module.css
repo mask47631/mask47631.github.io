@@ -1,0 +1,221 @@
+/* 计算器页面：结果大字、统计列表、还款计划表与 BMI 色带 */
+
+.result {
+  margin-top: 4px;
+}
+
+.resultLabel {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.resultExpr {
+  margin: 0 0 4px;
+  font: 14px/1.5 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.resultValue {
+  margin: 0 0 8px;
+  font: 600 30px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.resultMeta {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+}
+
+.historyRow + .historyRow {
+  border-top: 1px solid var(--line);
+}
+
+.historyExpr {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: 14px/1.5 var(--mono);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.historyExpr:hover {
+  text-decoration: underline;
+}
+
+.historyValue {
+  font: 14px/1.5 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.stats li + li {
+  border-top: 1px solid var(--line);
+}
+
+.stats span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stats code {
+  font: 15px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  text-align: right;
+}
+
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.table tbody tr + tr td {
+  border-top: 1px solid var(--line);
+}
+
+.bmiTag {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 14px/1.5 var(--sans);
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.bmiScale {
+  position: relative;
+  display: grid;
+  grid-template-columns: 17.5% 27.5% 20% 35%;
+  margin: 20px 0 28px;
+  border-radius: 6px;
+  overflow: visible;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bmiScale span {
+  padding: 6px 0;
+  color: var(--bg);
+}
+
+.bmiZoneLow {
+  background: #4b8bbf;
+  border-radius: 6px 0 0 6px;
+}
+
+.bmiZoneNormal {
+  background: #2e7d32;
+}
+
+.bmiZoneHigh {
+  background: #b26a00;
+}
+
+.bmiZoneObese {
+  background: #b3261e;
+  border-radius: 0 6px 6px 0;
+}
+
+.bmiMark {
+  position: absolute;
+  top: -8px;
+  width: 2px;
+  height: 34px;
+  margin-left: -1px;
+  background: var(--fg);
+  transition: left 0.15s ease;
+}
+
+.bmiMark::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top-color: var(--fg);
+}
+
+@media (min-width: 640px) {
+  .resultValue {
+    font-size: 38px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+}

@@ -220,7 +220,7 @@ const VERIFY_PLANS: Record<string, { name: string; hash: string | null }> = {
   '1.3.101.112': { name: 'Ed25519', hash: null }
 };
 
-function valueOf(bytes: Uint8Array, node: Asn1Node): Uint8Array {
+export function valueOf(bytes: Uint8Array, node: Asn1Node): Uint8Array {
   return bytes.subarray(node.valueStart, node.valueEnd);
 }
 
@@ -282,7 +282,7 @@ export function parseDer(bytes: Uint8Array): Asn1Node {
   return node;
 }
 
-function decodeOid(bytes: Uint8Array): string {
+export function decodeOid(bytes: Uint8Array): string {
   if (bytes.length === 0) return '';
   const first = bytes[0];
   const parts: number[] =
@@ -408,7 +408,7 @@ function parseAsn1Time(tag: number, bytes: Uint8Array): number {
   return ms;
 }
 
-function parseName(bytes: Uint8Array, node: Asn1Node): CertName {
+export function parseName(bytes: Uint8Array, node: Asn1Node): CertName {
   const entries: CertNameEntry[] = [];
   for (const rdn of node.children) {
     for (const atv of rdn.children) {
@@ -458,7 +458,7 @@ function formatIpv6(bytes: Uint8Array): string {
   return `${head}::${tail}`;
 }
 
-function parseGeneralNames(bytes: Uint8Array): SanEntry[] {
+export function parseGeneralNames(bytes: Uint8Array): SanEntry[] {
   const node = parseDer(bytes);
   const entries: SanEntry[] = [];
   for (const child of node.children) {
@@ -545,7 +545,7 @@ type PublicKeyInfo = {
   curve: string;
 };
 
-function parsePublicKey(bytes: Uint8Array, node: Asn1Node): PublicKeyInfo {
+export function parsePublicKey(bytes: Uint8Array, node: Asn1Node): PublicKeyInfo {
   const algorithmNode = node.children[0];
   const keyNode = node.children[1];
   if (!algorithmNode || !keyNode) throw new Error('证书的公钥信息不完整。');

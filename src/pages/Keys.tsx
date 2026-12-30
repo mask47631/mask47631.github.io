@@ -12,6 +12,25 @@ import {
 } from '../lib/cert';
 import { copyText } from '../lib/clipboard';
 import {
+  CSR_KEY_KINDS,
+  generateCsr,
+  parseCsrFile,
+  parseCsrFromText,
+  type CsrInfo,
+  type CsrKeyKind,
+  type CsrSubjectInput,
+  type GeneratedCsr
+} from '../lib/csr';
+import {
+  base64ToBytes,
+  bytesToBase64,
+  bytesToHex,
+  bytesToPem,
+  hexToBytes,
+  parsePemBlocks
+} from '../lib/der';
+import { parseSshPublicKeyText, type SshKeyInfo } from '../lib/sshkey';
+import {
   downloadBlob,
   generateKeyPair,
   generatePgpKey,
@@ -37,12 +56,14 @@ import {
 } from '../lib/totp';
 import styles from './Keys.module.css';
 
-type Tab = 'totp' | 'keys' | 'cert' | 'pgp';
+type Tab = 'totp' | 'keys' | 'cert' | 'csr' | 'pem' | 'pgp';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'totp', label: '动态口令' },
   { id: 'keys', label: '密钥对生成' },
   { id: 'cert', label: '证书解析' },
+  { id: 'csr', label: 'CSR' },
+  { id: 'pem', label: 'PEM 与 SSH' },
   { id: 'pgp', label: 'PGP' }
 ];
 
@@ -1200,6 +1221,668 @@ function PgpSection() {
   );
 }
 
+/* ########################## CSR ########################## */
+
+const SELF_SIGN_LABELS = {
+  valid: '签名有效',
+  invalid: '签名无效',
+  unknown: '无法验证（浏览器不支持该签名算法）'
+} as const;
+
+function safeFileName(text: string, fallback: string): string {
+  const name = text
+    .trim()
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return name === '' ? fallback : name;
+}
+
+function CsrSection() {
+  const { copy, label } = useCopy();
+  const [keyKind, setKeyKind] = useState<CsrKeyKind>('rsa-2048');
+  const [subject, setSubject] = useState<CsrSubjectInput>({
+    commonName: '',
+    organization: '',
+    organizationalUnit: '',
+    country: '',
+    state: '',
+    locality: '',
+    email: ''
+  });
+  const [dnsText, setDnsText] = useState('');
+  const [ipText, setIpText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<GeneratedCsr | null>(null);
+
+  const [csrText, setCsrText] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [parseBusy, setParseBusy] = useState(false);
+  const [parseError, setParseError] = useState('');
+  const [info, setInfo] = useState<CsrInfo | null>(null);
+
+  const baseName = safeFileName(subject.commonName, 'request');
+
+  function updateSubject(field: keyof CsrSubjectInput, value: string) {
+    setSubject((current) => ({ ...current, [field]: value }));
+  }
+
+  async function generate() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    setResult(null);
+    try {
+      const dnsNames = dnsText.split(/[\s,，]+/).filter((item) => item.trim() !== '');
+      const ipAddresses = ipText.split(/[\s,，]+/).filter((item) => item.trim() !== '');
+      setResult(await generateCsr({ keyKind, subject, dnsNames, ipAddresses }));
+    } catch (cause) {
+      setError(messageOf(cause, '生成 CSR 失败。'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function parseText() {
+    if (csrText.trim() === '') {
+      setInfo(null);
+      setParseError('请先粘贴 CSR，或上传 CSR 文件。');
+      return;
+    }
+    setParseBusy(true);
+    setParseError('');
+    try {
+      setInfo(await parseCsrFromText(csrText));
+    } catch (cause) {
+      setInfo(null);
+      setParseError(messageOf(cause, 'CSR 解析失败。'));
+    } finally {
+      setParseBusy(false);
+    }
+  }
+
+  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setParseBusy(true);
+    setParseError('');
+    setFileName(file.name);
+    try {
+      const buffer = await file.arrayBuffer();
+      setInfo(await parseCsrFile(new Uint8Array(buffer)));
+    } catch (cause) {
+      setInfo(null);
+      setParseError(messageOf(cause, 'CSR 解析失败。'));
+    } finally {
+      setParseBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <section className="time-card">
+        <h2 className="time-title">生成 CSR（PKCS#10）</h2>
+        <div className="form-grid">
+          <label className="field-block">
+            密钥类型
+            <select value={keyKind} onChange={(event) => setKeyKind(event.target.value as CsrKeyKind)}>
+              {CSR_KEY_KINDS.map((item) => (
+                <option key={item.kind} value={item.kind}>
+                  {item.label} — {item.note}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field-block">
+            常用名称 CN
+            <input
+              value={subject.commonName}
+              onChange={(event) => updateSubject('commonName', event.target.value)}
+              placeholder="例如 example.com 或 张三"
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            组织 O
+            <input
+              value={subject.organization}
+              onChange={(event) => updateSubject('organization', event.target.value)}
+              placeholder="例如 Example Inc."
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            部门 OU
+            <input
+              value={subject.organizationalUnit}
+              onChange={(event) => updateSubject('organizationalUnit', event.target.value)}
+              placeholder="例如 IT"
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            国家 C
+            <input
+              value={subject.country}
+              onChange={(event) => updateSubject('country', event.target.value)}
+              placeholder="两位代码，例如 CN"
+              maxLength={2}
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            省 / 州 ST
+            <input
+              value={subject.state}
+              onChange={(event) => updateSubject('state', event.target.value)}
+              placeholder="例如 Shanghai"
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            城市 L
+            <input
+              value={subject.locality}
+              onChange={(event) => updateSubject('locality', event.target.value)}
+              placeholder="例如 Shanghai"
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            邮箱
+            <input
+              value={subject.email}
+              onChange={(event) => updateSubject('email', event.target.value)}
+              placeholder="例如 admin@example.com"
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            域名 SAN（每行一个）
+            <textarea
+              className={styles.keybox}
+              value={dnsText}
+              onChange={(event) => setDnsText(event.target.value)}
+              placeholder={'example.com\nwww.example.com'}
+              spellCheck={false}
+            />
+          </label>
+          <label className="field-block">
+            IP SAN（每行一个）
+            <textarea
+              className={styles.keybox}
+              value={ipText}
+              onChange={(event) => setIpText(event.target.value)}
+              placeholder={'203.0.113.10\n2001:db8::1'}
+              spellCheck={false}
+            />
+          </label>
+        </div>
+        <div className="toolbar">
+          <button type="button" className="btn btn-primary" onClick={() => void generate()} disabled={busy}>
+            {busy ? '正在生成密钥与 CSR…' : '生成 CSR'}
+          </button>
+        </div>
+        {error !== '' && (
+          <p className="status error" role="status">
+            {error}
+          </p>
+        )}
+        <p className="ip-note">
+          密钥对由浏览器 WebCrypto 在本地生成，CSR 用私钥自签名；私钥、CSR 都不会上传，也不会保存，刷新页面即清空。请复制或下载私钥并妥善保管，申请证书时只需提交 CSR。
+        </p>
+      </section>
+
+      {result && (
+        <section className="time-card">
+          <h2 className="time-title">生成结果</h2>
+          <p className="status ok" role="status">
+            已生成 {result.keyLabel} 的 CSR。
+          </p>
+          <p className={styles.danger}>私钥只存在于本页内存中，请立即保存，不要泄露给任何人。</p>
+          <ResultBlock
+            title="CSR（提交给 CA）"
+            text={result.csrPem}
+            id="csr-pem"
+            copyLabel={label('csr-pem')}
+            onCopy={copy}
+            downloadName={`${baseName}.csr`}
+          />
+          <ResultBlock
+            title="私钥 PEM（PKCS#8）"
+            text={result.privateKeyPem}
+            id="csr-key"
+            copyLabel={label('csr-key')}
+            onCopy={copy}
+            downloadName={`${baseName}-key.pem`}
+          />
+          <ResultBlock
+            title="公钥 PEM（SPKI）"
+            text={result.publicKeyPem}
+            id="csr-pub"
+            copyLabel={label('csr-pub')}
+            onCopy={copy}
+            downloadName={`${baseName}-public.pem`}
+          />
+        </section>
+      )}
+
+      <section className="time-card">
+        <h2 className="time-title">解析 CSR</h2>
+        <label className="upload">
+          <input type="file" accept=".csr,.pem,.req,.der" onChange={(event) => void handleFile(event)} />
+          <span className="upload-title">点击选择 CSR 文件</span>
+          <span className="upload-hint">
+            {fileName === '' ? '支持 .csr / .pem / .req / .der' : fileName}
+          </span>
+        </label>
+        <label className="field-block">
+          或粘贴 PEM / Base64 文本
+          <textarea
+            className={styles.keybox}
+            value={csrText}
+            onChange={(event) => setCsrText(event.target.value)}
+            placeholder="-----BEGIN CERTIFICATE REQUEST-----"
+            spellCheck={false}
+          />
+        </label>
+        <div className="toolbar">
+          <button type="button" className="btn btn-primary" onClick={() => void parseText()} disabled={parseBusy}>
+            {parseBusy ? '正在解析…' : '解析 CSR'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setCsrText('');
+              setInfo(null);
+              setFileName('');
+              setParseError('');
+            }}
+          >
+            清空
+          </button>
+        </div>
+        {parseError !== '' && (
+          <p className="status error" role="status">
+            {parseError}
+          </p>
+        )}
+        {info && (
+          <>
+            <p className="status ok" role="status">
+              CSR 解析成功，自签名校验：{SELF_SIGN_LABELS[info.selfSignature]}。
+            </p>
+            <Field name="版本" mono>
+              {info.version}
+            </Field>
+            <Field name="主题">{info.subject.text || '（空）'}</Field>
+            <Field name="公钥" mono>
+              {info.publicKeyAlgorithm} {info.publicKeyDetail}
+            </Field>
+            <Field name="签名算法" mono>
+              {info.signatureAlgorithm}
+            </Field>
+            <Field name="DNS 名称">
+              {info.dnsNames.length === 0 ? '（无）' : <TagList items={info.dnsNames} />}
+            </Field>
+            <Field name="IP 地址">
+              {info.ipAddresses.length === 0 ? '（无）' : <TagList items={info.ipAddresses} />}
+            </Field>
+            {info.otherSans.length > 0 && (
+              <Field name="其他 SAN">
+                <TagList items={info.otherSans} />
+              </Field>
+            )}
+            <Field name="DER 大小" mono>
+              {info.derLength} 字节
+            </Field>
+            <Field name="SHA-256" mono>
+              {info.sha256}
+            </Field>
+            <ResultBlock
+              title="CSR PEM"
+              text={info.pem}
+              id="parsed-csr"
+              copyLabel={label('parsed-csr')}
+              onCopy={copy}
+              downloadName="request.csr"
+            />
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+/* ########################## PEM 与 SSH ########################## */
+
+const PEM_LABELS = [
+  'CERTIFICATE',
+  'CERTIFICATE REQUEST',
+  'PUBLIC KEY',
+  'PRIVATE KEY',
+  'RSA PRIVATE KEY',
+  'EC PRIVATE KEY'
+];
+
+const SSH_SAMPLE =
+  'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF4uu8STbB27EZd5okJ0UI4t9kguVso6VDWw2JNWa4jt example@mask47631.github.io';
+
+function PemToolsSection() {
+  const { copy, label } = useCopy();
+  const [mode, setMode] = useState<'pemToDer' | 'derToPem'>('pemToDer');
+  const [pemText, setPemText] = useState('');
+  const [derText, setDerText] = useState('');
+  const [derFormat, setDerFormat] = useState<'hex' | 'base64'>('hex');
+  const [pemLabel, setPemLabel] = useState('CERTIFICATE');
+
+  const pemResult = useMemo(() => {
+    if (pemText.trim() === '') return { blocks: [] as ReturnType<typeof parsePemBlocks>, error: '' };
+    try {
+      const blocks = parsePemBlocks(pemText);
+      if (blocks.length === 0) {
+        return {
+          blocks: [] as ReturnType<typeof parsePemBlocks>,
+          error: '没有找到 PEM 块，请粘贴包含 -----BEGIN …----- 与 -----END …----- 的完整内容。'
+        };
+      }
+      return { blocks, error: '' };
+    } catch (cause) {
+      return { blocks: [] as ReturnType<typeof parsePemBlocks>, error: messageOf(cause, 'PEM 解析失败。') };
+    }
+  }, [pemText]);
+
+  const derResult = useMemo(() => {
+    if (derText.trim() === '') return { pem: '', hex: '', error: '', size: 0 };
+    try {
+      const bytes = derFormat === 'hex' ? hexToBytes(derText) : base64ToBytes(derText);
+      if (bytes.length === 0) return { pem: '', hex: '', error: '解码后的内容为空。', size: 0 };
+      const name = pemLabel.trim() === '' ? 'CERTIFICATE' : pemLabel.trim().toUpperCase();
+      return {
+        pem: bytesToPem(name, bytes),
+        hex: bytesToHex(bytes),
+        error: '',
+        size: bytes.length
+      };
+    } catch (cause) {
+      return { pem: '', hex: '', error: messageOf(cause, '转换失败。'), size: 0 };
+    }
+  }, [derText, derFormat, pemLabel]);
+
+  return (
+    <section className="time-card">
+      <h2 className="time-title">PEM ↔ DER 互转</h2>
+      <div className="toolbar" role="group" aria-label="转换方向">
+        <button
+          type="button"
+          className={mode === 'pemToDer' ? 'btn is-on' : 'btn'}
+          aria-pressed={mode === 'pemToDer'}
+          onClick={() => setMode('pemToDer')}
+        >
+          PEM 转 DER
+        </button>
+        <button
+          type="button"
+          className={mode === 'derToPem' ? 'btn is-on' : 'btn'}
+          aria-pressed={mode === 'derToPem'}
+          onClick={() => setMode('derToPem')}
+        >
+          DER 转 PEM
+        </button>
+      </div>
+
+      {mode === 'pemToDer' ? (
+        <>
+          <label className="field-block">
+            粘贴 PEM（证书、CSR、公钥或私钥均可，支持多个块）
+            <textarea
+              className={styles.keybox}
+              value={pemText}
+              onChange={(event) => setPemText(event.target.value)}
+              placeholder="-----BEGIN CERTIFICATE-----"
+              spellCheck={false}
+            />
+          </label>
+          {pemResult.error !== '' && (
+            <p className="status error" role="status">
+              {pemResult.error}
+            </p>
+          )}
+          {pemResult.blocks.map((block, index) => {
+            const base64 = bytesToBase64(block.der);
+            const hex = bytesToHex(block.der);
+            return (
+              <div className={styles.cert} key={`${block.label}-${index}`}>
+                <div className={styles.certHead}>
+                  <h3 className={styles.certTitle}>
+                    {block.label} · {block.der.length} 字节
+                  </h3>
+                  <div className={styles.actions}>
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      onClick={() => void copy(`pem-b64-${index}`, base64)}
+                    >
+                      {label(`pem-b64-${index}`, '复制 Base64')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      onClick={() => void copy(`pem-hex-${index}`, hex)}
+                    >
+                      {label(`pem-hex-${index}`, '复制十六进制')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      onClick={() =>
+                        downloadBlob(
+                          `${safeFileName(block.label.toLowerCase(), 'data')}.der`,
+                          block.der,
+                          'application/octet-stream'
+                        )
+                      }
+                    >
+                      下载 .der
+                    </button>
+                  </div>
+                </div>
+                <label className="field-block">
+                  DER（Base64）
+                  <textarea className={styles.keybox} value={base64} readOnly spellCheck={false} />
+                </label>
+                <label className="field-block">
+                  DER（十六进制）
+                  <textarea className={styles.keybox} value={hex} readOnly spellCheck={false} />
+                </label>
+              </div>
+            );
+          })}
+          <p className="ip-note">PEM 是 Base64 编码的 DER 加上首尾标记；DER 是二进制 ASN.1 编码。互转不会校验内容是否合法。</p>
+        </>
+      ) : (
+        <>
+          <div className="form-grid">
+            <label className="field-block">
+              DER 输入格式
+              <select value={derFormat} onChange={(event) => setDerFormat(event.target.value as 'hex' | 'base64')}>
+                <option value="hex">十六进制（可含空格、冒号、0x）</option>
+                <option value="base64">Base64</option>
+              </select>
+            </label>
+            <label className="field-block">
+              PEM 首尾标记
+              <input
+                value={pemLabel}
+                onChange={(event) => setPemLabel(event.target.value)}
+                list="pem-label-options"
+                spellCheck={false}
+              />
+              <datalist id="pem-label-options">
+                {PEM_LABELS.map((item) => (
+                  <option key={item} value={item} />
+                ))}
+              </datalist>
+            </label>
+          </div>
+          <label className="field-block">
+            粘贴 DER 内容
+            <textarea
+              className={styles.keybox}
+              value={derText}
+              onChange={(event) => setDerText(event.target.value)}
+              placeholder={derFormat === 'hex' ? '例如 30 82 01 0A 02 82 01 01 00 …' : '例如 MIIBIjANBgkqhkiG9w0BAQEF…'}
+              spellCheck={false}
+            />
+          </label>
+          {derResult.error !== '' && (
+            <p className="status error" role="status">
+              {derResult.error}
+            </p>
+          )}
+          {derResult.pem !== '' && (
+            <>
+              <p className="status ok" role="status">
+                已转换成 PEM，共 {derResult.size} 字节。
+              </p>
+              <ResultBlock
+                title={`PEM（${pemLabel.trim().toUpperCase() || 'CERTIFICATE'}）`}
+                text={derResult.pem}
+                id="pem-output"
+                copyLabel={label('pem-output')}
+                onCopy={copy}
+                downloadName={`${safeFileName(pemLabel.toLowerCase(), 'output')}.pem`}
+              />
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function SshKeySection() {
+  const { copy, label } = useCopy();
+  const [text, setText] = useState(SSH_SAMPLE);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{
+    keys: SshKeyInfo[];
+    errors: Array<{ line: number; message: string }>;
+  }>({ keys: [], errors: [] });
+
+  useEffect(() => {
+    let cancelled = false;
+    if (text.trim() === '') {
+      setResult({ keys: [], errors: [] });
+      setBusy(false);
+      return;
+    }
+    setBusy(true);
+    parseSshPublicKeyText(text).then((value) => {
+      if (cancelled) return;
+      setResult(value);
+      setBusy(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [text]);
+
+  return (
+    <section className="time-card">
+      <h2 className="time-title">SSH 公钥指纹</h2>
+      <label className="field-block">
+        粘贴 OpenSSH 公钥（authorized_keys 格式，可多行）
+        <textarea
+          className={styles.keybox}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5… user@host"
+          spellCheck={false}
+        />
+      </label>
+      <div className="toolbar">
+        <button type="button" className="btn" onClick={() => setText(SSH_SAMPLE)}>
+          填入示例
+        </button>
+        <button type="button" className="btn" onClick={() => setText('')}>
+          清空
+        </button>
+      </div>
+
+      {busy && <p className="status">正在计算指纹…</p>}
+
+      {!busy && text.trim() !== '' && result.keys.length === 0 && result.errors.length === 0 && (
+        <p className="status">没有可解析的公钥行。</p>
+      )}
+
+      {result.errors.map((item) => (
+        <p className="status error" key={`${item.line}-${item.message}`}>
+          第 {item.line} 行：{item.message}
+        </p>
+      ))}
+
+      {result.keys.length > 0 && (
+        <>
+          <p className="status ok" role="status">
+            共解析出 {result.keys.length} 个公钥。
+          </p>
+          <ul className="ip-list">
+            {result.keys.map((key, index) => (
+              <li className="ip-group" key={`${key.sha256}-${index}`}>
+                <div className="time-row">
+                  <span className={`time-label ${styles.label}`}>类型</span>
+                  <span className={styles.value}>
+                    {key.type}
+                    {key.bits === null ? '' : ` · ${key.bits} 位`}
+                    {key.comment === '' ? '' : ` · ${key.comment}`}
+                  </span>
+                </div>
+                <div className="time-row">
+                  <span className={`time-label ${styles.label}`}>SHA256</span>
+                  <code className="time-value">{key.sha256}</code>
+                  <button
+                    type="button"
+                    className="btn btn-small"
+                    onClick={() => void copy(`ssh-sha-${index}`, key.sha256)}
+                  >
+                    {label(`ssh-sha-${index}`)}
+                  </button>
+                </div>
+                <div className="time-row">
+                  <span className={`time-label ${styles.label}`}>MD5</span>
+                  <code className="time-value">{key.md5}</code>
+                  <button
+                    type="button"
+                    className="btn btn-small"
+                    onClick={() => void copy(`ssh-md5-${index}`, key.md5)}
+                  >
+                    {label(`ssh-md5-${index}`)}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="ip-note">
+        SHA256 指纹与 <code>ssh-keygen -lf ~/.ssh/id_ed25519.pub</code> 的输出一致（带 SHA256: 前缀）；MD5 指纹是旧版 OpenSSH 的展示方式。解析与计算都在浏览器本地完成，公钥不会上传。
+      </p>
+    </section>
+  );
+}
+
+function PemAndSshTab() {
+  return (
+    <>
+      <PemToolsSection />
+      <SshKeySection />
+    </>
+  );
+}
+
 export default function Keys() {
   usePageTitle('密钥与证书');
 
@@ -1209,7 +1892,7 @@ export default function Keys() {
     <Layout>
       <h1 className="page-title">密钥与证书</h1>
       <p className="lead">
-        生成密钥对、解析证书、计算动态口令，以及 PGP 加解密和签名。密钥与证书只在浏览器本地处理，不上传、不保存，关闭页面后不会留下任何数据。
+        生成密钥对与 CSR、解析证书和 CSR、计算动态口令、转换 PEM / DER、计算 SSH 公钥指纹，以及 PGP 加解密和签名。密钥与证书只在浏览器本地处理，不上传、不保存，关闭页面后不会留下任何数据。
       </p>
 
       <div className="toolbar">
@@ -1235,6 +1918,12 @@ export default function Keys() {
       </div>
       <div hidden={tab !== 'cert'}>
         <CertSection />
+      </div>
+      <div hidden={tab !== 'csr'}>
+        <CsrSection />
+      </div>
+      <div hidden={tab !== 'pem'}>
+        <PemAndSshTab />
       </div>
       <div hidden={tab !== 'pgp'}>
         <PgpSection />

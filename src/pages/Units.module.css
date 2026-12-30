@@ -1,0 +1,109 @@
+/* 单位换算页面：大号结果与换算表 */
+
+.result {
+  margin-top: 4px;
+}
+
+.resultLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+}
+
+.resultAmount {
+  font: 16px/1.4 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.resultArrow {
+  color: var(--muted);
+}
+
+.resultValue {
+  font: 600 28px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.resultMeta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.base {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.rowName {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rowSymbol {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.rowValue {
+  grid-column: 1;
+  grid-row: 2;
+  font: 15px/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.rowBtn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+}
+
+@media (min-width: 640px) {
+  .resultValue {
+    font-size: 36px;
+  }
+
+  .row {
+    grid-template-columns: 240px minmax(0, 1fr) auto;
+  }
+
+  .rowValue {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .rowBtn {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

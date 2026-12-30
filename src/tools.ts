@@ -16,7 +16,7 @@ export const CATEGORIES: Array<{ id: ToolCategory; label: string }> = [
 export const jsonTool: TextTool = {
   path: '/json',
   title: 'JSON 工具',
-  summary: '格式化、压缩与校验 JSON',
+  summary: '格式化、压缩、JSONPath 查询、Schema 校验与类型生成',
   category: 'text',
   placeholder: '在此粘贴 JSON',
   emptyMessage: '请输入 JSON 内容。',
@@ -72,6 +72,20 @@ export const keysTool: Tool = {
   category: 'text'
 };
 
+export const unitsTool: Tool = {
+  path: '/units',
+  title: '单位换算',
+  summary: '长度、质量、温度、数据存储等 12 类单位互转',
+  category: 'time'
+};
+
+export const calcTool: Tool = {
+  path: '/calc',
+  title: '计算器',
+  summary: '表达式计算、贷款（等额本息 / 等额本金）与 BMI',
+  category: 'time'
+};
+
 export const timeTool: Tool = {
   path: '/timestamp',
   title: '时间戳工具',
@@ -97,6 +111,13 @@ export const ipTool: Tool = {
   path: '/ip',
   title: 'IP 检测',
   summary: '查询出口 IP、网络类型与风险标记，并对比各服务的结果',
+  category: 'web'
+};
+
+export const speedTestTool: Tool = {
+  path: '/speedtest',
+  title: '网速测试',
+  summary: '测量下载、上传速度、延迟与抖动',
   category: 'web'
 };
 
@@ -133,6 +154,13 @@ export const shellTool: Tool = {
   title: 'Web Shell',
   summary: '在浏览器里连接 SSH 服务器：终端、SFTP',
   category: 'web'
+};
+
+export const barcodeTool: Tool = {
+  path: '/barcode',
+  title: '条形码生成',
+  summary: 'Code 128、EAN-13、UPC-A 等条形码，导出 SVG / PNG',
+  category: 'text'
 };
 
 export const iconTool: Tool = {
@@ -219,6 +247,13 @@ export const captureTool: Tool = {
   category: 'media'
 };
 
+export const deviceTestTool: Tool = {
+  path: '/device-test',
+  title: '设备与显示器测试',
+  summary: '屏幕坏点与刷新率、键盘、手柄、左右声道与麦克风测试',
+  category: 'system'
+};
+
 export const hardwareTool: Tool = {
   path: '/hardware',
   title: '硬件调试',
@@ -240,11 +275,15 @@ export const tools: Tool[] = [
   textTool,
   convertTool,
   generatorTool,
+  barcodeTool,
   keysTool,
   timeTool,
+  unitsTool,
+  calcTool,
   clockTool,
   currencyTool,
   ipTool,
+  speedTestTool,
   mailTool,
   apiTool,
   tweetTool,
@@ -262,6 +301,7 @@ export const tools: Tool[] = [
   gifTool,
   audioTool,
   captureTool,
+  deviceTestTool,
   hardwareTool,
   fakeScreenTool
 ];

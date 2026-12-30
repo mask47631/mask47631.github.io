@@ -1,6 +1,6 @@
 # Mask47631 网页工具箱
 
-纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 30 个小工具，打开即用，数据只在浏览器本地处理。
+纯前端网页工具箱：JSON、XML、编码哈希、图片、PDF、IP 检测等 35 个小工具，打开即用，数据只在浏览器本地处理。
 
 在线使用：<https://mask47631.github.io/>
 
@@ -8,17 +8,21 @@
 
 | 工具 | 路径 | 说明 | 联网 |
 | --- | --- | --- | --- |
-| JSON 工具 | `/json` | 格式化、压缩、校验，保留超长整数的原始字面量 | 否 |
+| JSON 工具 | `/json` | 格式化、压缩、校验（保留超长整数字面量）、JSONPath 查询、JSON Schema 校验、转 TypeScript / Go / Rust 类型 | 否 |
 | XML 工具 | `/xml` | 格式化、压缩、校验，保留 XML 声明与 DOCTYPE | 否 |
-| 编码与哈希 | `/codec` | Base64、URL、Unicode 编解码，哈希、HMAC、JWT 解码、AES-GCM 加解密、进制转换 | 否 |
+| 编码与哈希 | `/codec` | Base64、URL、Unicode、Base32、Base58、Base85、摩尔斯电码、Punycode、凯撒移位，哈希、HMAC、JWT、AES-GCM、进制转换 | 否 |
 | 文本处理 | `/text` | 正则测试、文本对比、文本整理、命名风格转换、Markdown 预览 | 否 |
 | 格式转换 | `/convert` | CSV、YAML、TOML、INI 与 JSON 互转，SQL 格式化，CSS / HTML 压缩 | 否 |
 | 生成器 | `/generator` | UUID、随机密码、二维码生成与解析、.gitignore、Cron、Chmod、状态码与端口速查 | 否 |
-| 密钥与证书 | `/keys` | TOTP 动态口令、密钥对生成、X.509 证书解析、PGP 加解密与签名 | 否 |
+| 条形码生成 | `/barcode` | Code 128、Code 39、EAN-13、EAN-8、UPC-A、ITF-14，可导出 SVG / PNG | 否 |
+| 密钥与证书 | `/keys` | TOTP、密钥对生成、证书解析、CSR 生成与解析、PEM/DER 互转、SSH 公钥指纹、PGP | 否 |
 | 时间戳工具 | `/timestamp` | 时间戳与日期时间互转，秒/毫秒自动判断 | 否 |
+| 单位换算 | `/units` | 长度、质量、面积、体积、温度、速度、时间、数据存储、压力、功率、能量、角度互转 | 否 |
+| 计算器 | `/calc` | 表达式计算、贷款（等额本息 / 等额本金）与 BMI | 否 |
 | 时区与计时 | `/clock` | 世界时钟、时区换算、日期差与工作日、秒表与番茄钟 | 否 |
 | 汇率换算 | `/currency` | 按欧洲央行参考汇率换算货币，并查看最近走势 | 是 |
 | IP 检测 | `/ip` | 并列对比多个服务的出口 IP，查询网络类型与风险标记，并做 WebRTC、DNS、指纹、性能与网络诊断 | 是 |
+| 网速测试 | `/speedtest` | 通过 Cloudflare 测速端点测量下载、上传速度、延迟与抖动 | 是 |
 | 邮箱服务器测试 | `/mail` | 填写 SMTP 信息，生成测试邮件命令 | 否 |
 | HTTP / WS 调试 | `/api` | 发送 GET、POST 等请求和测试 WebSocket | 是 |
 | 推文媒体下载 | `/tweet-media` | 粘贴推文链接，下载其中的图片和视频 | 是 |
@@ -36,6 +40,7 @@
 | GIF 合成 | `/gif` | 图片序列合成 GIF，视频逐帧转 GIF | 否 |
 | 音频处理 | `/audio` | 裁剪、淡入淡出、增益、归一化并导出 WAV | 否 |
 | 录制与拍照 | `/capture` | 屏幕录制、录音、拍照 | 否 |
+| 设备与显示器测试 | `/device-test` | 屏幕坏点与刷新率、键盘按键、手柄、左右声道与麦克风电平 | 否 |
 | 硬件调试 | `/hardware` | 串口、USB、蓝牙与 MIDI 调试 | 否 |
 | 假装更新 / 蓝屏 | `/fake-screen` | 全屏伪装系统更新或蓝屏画面，文字、二维码和颜色可调 | 否 |
 
@@ -45,6 +50,9 @@
 
 - 格式化、压缩、校验，缩进可选 2 空格、4 空格或 Tab，结果可一键复制。
 - JSON 格式化用自写的解析器重排，不经过 `JSON.parse` 重新序列化，超长整数不会丢精度；出错时提示到第几行第几列。
+- JSONPath 查询：支持 `$`、`.key`、`['key']`、`[n]`、`[*]`、切片 `[start:end:step]`、联合选择、`..` 递归下降和 `[?(@.字段 比较 值)]` 过滤，结果带路径并可复制为 JSON 数组或路径列表。
+- JSON Schema 校验：ajv 支持 draft-07 与 2019-09 / 2020-12（按 `$schema` 自动选择）和 format 校验，错误信息中文化。
+- 类型生成：按示例 JSON 推断 TypeScript interface、Go struct 或 Rust struct，数组会合并元素字段并标出可选字段。
 - XML 保留声明和 DOCTYPE，含内联文本的元素不会被拆行。
 
 ### 编码与哈希
@@ -54,6 +62,7 @@
 - HMAC（SHA-1 / 256 / 512）；JWT 解码只解码不验签，并标注是否过期、是否尚未生效。
 - AES-GCM 加解密：PBKDF2-SHA256 迭代 210000 次从口令派生密钥，密文自带盐和 IV。
 - 进制转换用 BigInt，支持大整数、负数、按位宽补零和位运算。
+- 其他编码：Base32（RFC 4648）、Base58（比特币字母表）、Base85（RFC 1924）、摩尔斯电码、Punycode（RFC 3492）与凯撒移位，均可双向转换。
 
 ### 文本处理
 
@@ -73,11 +82,20 @@
 - 二维码：生成 SVG / PNG（颜色、纠错等级、边距可调）；解析支持上传图片和摄像头扫描。
 - .gitignore 模板合并、Cron 表达式解析（中文说明与未来执行时间）、Chmod 互转、HTTP 状态码与常用端口速查。
 
+### 条形码生成
+
+- 支持 Code 128、Code 39、EAN-13、EAN-8、UPC-A 与 ITF-14，基于 jsbarcode 在浏览器本地生成。
+- EAN / UPC / ITF 填数据位会自动补校验位，填完整位数时会校验校验位并给出中文提示；Code 39 自动转大写。
+- 条宽、高度、字号、留白、条码色与背景色可调，可导出 SVG、PNG 或复制 SVG 代码。
+
 ### 密钥与证书
 
 - TOTP：Base32 密钥或 `otpauth://` 链接，显示当前与下一组验证码，可设时间偏移对时；密钥只在内存里。
 - 密钥对：RSA-OAEP、ECDSA、Ed25519（浏览器支持时），导出 PEM 与 JWK，显示公钥指纹。
 - 证书解析：自写 ASN.1 DER 解析，支持 PEM、DER 和证书链，展示有效期、主体备用名称、密钥用法、指纹等。
+- CSR：用 WebCrypto 生成 RSA 2048 / 3072 / 4096 或 ECDSA P-256 / P-384 / P-521 密钥，填写主题与 DNS / IP SAN 后输出 PKCS#10 CSR、私钥和公钥 PEM；解析支持 PEM、DER 与文件上传，展示主题、公钥、SAN、签名算法并在本地验证自签名。
+- PEM ↔ DER 互转：粘贴 PEM 可得到 Base64 / 十六进制 DER 与 .der 下载；十六进制或 Base64 的 DER 可按指定标记转回 PEM。
+- SSH 公钥指纹：解析 authorized_keys 格式的 ssh-rsa、ssh-ed25519、ecdsa-sha2-nistp256/384/521、ssh-dss 与 sk-* 公钥，计算 SHA256 与 MD5 指纹（与 `ssh-keygen -lf` 一致）。
 - PGP：生成密钥、加密、解密、签名、验签。
 
 ### 时间戳工具
@@ -85,6 +103,18 @@
 - 实时显示当前时间（秒、毫秒、本地时间、时区偏移）。
 - 时间戳转时间：单位可选自动、秒、毫秒，输出本地时间、ISO UTC、星期和相对时间。
 - 时间转时间戳：按浏览器所在时区解析，拒绝 `2026-02-30` 这类被自动顺延的日期。
+
+### 单位换算
+
+- 长度、质量、面积、体积、温度、速度、时间、数据存储、压力、功率、能量、角度共 12 类单位，包含市斤、市里、亩等常用市制单位。
+- 输入数值后同时给出目标单位结果和该类别下所有单位的换算表，可一键互换单位与复制结果。
+- 温度支持摄氏度、华氏度、开尔文与兰氏度；数据存储区分 1000 进制与 1024 进制。
+
+### 计算器
+
+- 表达式计算：自写递归下降解析器（不用 eval），支持 + - * / ^ % !、括号、pi / e 常量、三角函数与常用数学函数，可切换角度制 / 弧度制，保留最近 20 条历史。
+- 贷款计算：输入金额（万元）、年利率与期限，按等额本息或等额本金计算月供 / 首末月月供、总利息、总还款与按年汇总的还款计划。
+- BMI：按中国成人标准给出 BMI、体型分类与该身高对应的正常体重范围。
 
 ### 时区与计时
 
@@ -110,6 +140,12 @@
 - 浏览器与环境：User-Agent 解析与 UA-CH、视口信息、本页性能自测（FCP、LCP、CLS、INP）、网络诊断（连接信息、资源计时、导航计时）。
 - 界面：顶部锚点导航、出口 IP 主结论卡片、各服务耗时条、风险汇总，结果可导出为 Markdown 或 JSON。
 - 请求由浏览器直接发往这些服务，没有自建代理，页面不保存任何数据。第三方标记只是数据库判断，不是权威结论。
+
+### 网速测试
+
+- 通过 speed.cloudflare.com 的公开测速端点测量：8 次延迟采样（平均值、最低值、抖动）、下载与上传速度。
+- 数据量可选快速（10 MB / 5 MB）、标准（25 MB / 10 MB）与完整（50 MB / 25 MB），测速过程实时显示进度与速度，可随时停止。
+- 读取 Cloudflare 返回的出口 IP；跨域规则限制下节点名称可能不可用。结果可一键复制，页面不保存任何数据。请求由浏览器直接发往 Cloudflare。
 
 ### 邮箱服务器测试
 
@@ -186,6 +222,15 @@
 
 - 屏幕录制（可同时录系统声音和麦克风）、录音、拍照（摄像头切换与镜像）。
 - 音视频只在本机处理，不上传、不保存，离开页面即停止所有采集。
+
+### 设备与显示器测试
+
+- 屏幕信息：分辨率、可用区域、设备像素比、视口、色深、触控点、指针类型、系统主题与全屏 API 支持情况。
+- 纯色检测：全屏依次显示黑、白、红、绿、蓝、灰六种纯色，用于检查坏点、漏光与烧屏；点击或空格 / 方向键切换，Esc 退出。
+- 刷新率测试：用 requestAnimationFrame 统计约 5 秒内的帧数估算当前刷新率。
+- 键盘测试：虚拟键盘高亮按下的键，显示 key / code / keyCode / 位置、修饰键状态、按键次数与最多同时按下的键数，可检查 N-key rollover。
+- 手柄测试：Gamepad API 实时显示摇杆轴与按键状态，支持震动测试。
+- 声音测试：左右声道 / 双声道 440 Hz 测试音，以及麦克风实时电平条（不录音、不上传）。
 
 ### 硬件调试
 
@@ -322,7 +367,7 @@ src/
   pages/                各工具页面；新工具的专属样式在同名 .module.css 里
   components/           通用组件，以及 api/、shell/ 子组件
   hooks/                useTool、useShell、usePageTitle
-  lib/                  纯逻辑：json、xml、codec、text、diff、markdown、convert、sql、minify、gen、qr、cron、chmod、reference、gitignore、totp、cert、keys、time、clock、currency、ip、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、ascii、meme、pdf、hex、office、gif、audio、capture、hardware、fakescreen、version、tweet、p2p、api/、shell/
+  lib/                  纯逻辑：json、jsonpath、jsonschema、jsontypes、xml、codec、encodings、text、diff、markdown、convert、sql、minify、gen、barcode、qr、cron、chmod、reference、gitignore、totp、cert、der、csr、sshkey、keys、time、units、calc、clock、currency、ip、speedtest、rtc、dns、fingerprint、ua、vitals、netdiag、mail、icons、pixel、svg、image、ico、exif、color、ascii、meme、pdf、hex、office、gif、audio、capture、hardware、fakescreen、version、tweet、p2p、api/、shell/
   styles/global.css     全局样式
 server/                 Web Shell 网关（index.mjs、ssh.mjs、build.mjs）
 public/icons/           站点与 PWA 图标
@@ -338,9 +383,9 @@ public/icons/           站点与 PWA 图标
 
 没有后端，所有工具都在浏览器里运行。
 
-- 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、密钥与证书、时间戳、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、ASCII 字符画、表情包生成器、PDF、文件、GIF、音频、录制与拍照、硬件调试、假装更新 / 蓝屏。
+- 不保存任何数据、刷新即清空：JSON、XML、编码与哈希、文本处理、格式转换、生成器、条形码生成、密钥与证书、时间戳、单位换算、计算器、邮箱测试、App 图标生成、像素画、SVG、图片、颜色、ASCII 字符画、表情包生成器、PDF、文件、GIF、音频、录制与拍照、设备与显示器测试、硬件调试、假装更新 / 蓝屏。
 - 时区与计时：只把选中的时区名存到浏览器 localStorage（`clock:zones`、`clock:targets`）。
-- IP 检测、推文媒体下载、汇率换算：请求由浏览器直接发往第三方服务，页面不保存结果。IP 检测还会向 Cloudflare 和 Google 的 DoH 解析器发查询，汇率换算请求 frankfurter.dev。
+- IP 检测、推文媒体下载、汇率换算、网速测试：请求由浏览器直接发往第三方服务，页面不保存结果。IP 检测还会向 Cloudflare 和 Google 的 DoH 解析器发查询，汇率换算请求 frankfurter.dev，网速测试请求 speed.cloudflare.com。
 - 文件互传：文件只在两台设备之间传输，不落盘、不经过服务器。
 - Web Shell：服务器列表、常用命令、设置和已信任主机指纹保存在浏览器 localStorage（`webshell.*`）。凭据默认只留在内存，刷新即失；勾选“记住凭据”后用主密码加密保存（PBKDF2-SHA256 210000 次迭代派生 AES-GCM 256 位密钥）。主密码不上传，忘记后只能重置，已保存的凭据全部作废。导出配置时若勾选包含凭据，文件里的密码和私钥是明文。
 - HTTP / WS 调试：请求列表、草稿和变量保存在浏览器 localStorage（`apiclient.*`），其中的认证信息是明文。multipart 和二进制请求体里的文件不保存，刷新后需要重新选择。
@@ -348,7 +393,7 @@ public/icons/           站点与 PWA 图标
 ## 技术栈
 
 - 前端：React 19、React Router 8、TypeScript、Vite 8、vite-plugin-pwa（PWA 离线可用与自动更新）、xterm.js、fflate。
-- 按需加载的库：openpgp（PGP）、pdf-lib（PDF）、mammoth 与 SheetJS（Office 预览）、yaml 与 smol-toml（格式转换）、qrcode 与 jsQR（二维码）、marked 与 DOMPurify（Markdown 与消毒）。
+- 按需加载的库：openpgp（PGP）、pdf-lib（PDF）、mammoth 与 SheetJS（Office 预览）、yaml 与 smol-toml（格式转换）、qrcode 与 jsQR（二维码）、jsbarcode（条形码）、ajv / ajv-formats / ajv-i18n（JSON Schema 校验与中文错误）、marked 与 DOMPurify（Markdown 与消毒）。
 - 网关：Node.js、`ws`、`ssh2`；用 esbuild 打包后通过 Node 单文件程序（SEA）注入成单个可执行文件。
 
 ## 许可证

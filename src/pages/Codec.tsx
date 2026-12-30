@@ -43,6 +43,19 @@ import type {
   JwtTimeName,
   Radix
 } from '../lib/codec';
+import {
+  caesarShift,
+  decodeBase32,
+  decodeBase58,
+  decodeBase85,
+  decodeMorse,
+  encodeBase32,
+  encodeBase58,
+  encodeBase85,
+  encodeMorse,
+  decodePunycode,
+  encodePunycode
+} from '../lib/encodings';
 import styles from './Codec.module.css';
 
 type Kind = '' | 'ok' | 'error';
@@ -55,7 +68,8 @@ const SECTIONS: readonly { id: string; label: string }[] = [
   { id: 'hmac', label: 'HMAC' },
   { id: 'jwt', label: 'JWT 解码' },
   { id: 'aes', label: 'AES-GCM' },
-  { id: 'radix', label: '进制转换' }
+  { id: 'radix', label: '进制转换' },
+  { id: 'encodings', label: '其他编码' }
 ];
 
 function CopyButton({ value, small = false }: { value: string; small?: boolean }) {
@@ -1076,6 +1090,132 @@ function RadixCard() {
   );
 }
 
+type OtherId = 'base32' | 'base58' | 'base85' | 'morse' | 'punycode' | 'caesar';
+
+const OTHER_CODECS: readonly {
+  id: OtherId;
+  label: string;
+  hint: string;
+  placeholder: string;
+  encode: (text: string, shift: number) => string;
+  decode: (text: string, shift: number) => string;
+}[] = [
+  {
+    id: 'base32',
+    label: 'Base32',
+    hint: 'RFC 4648，用 A–Z 与 2–7 表示字节，字母不区分大小写，常用于密钥与二步验证备份码。',
+    placeholder: '输入要编码或解码的文本',
+    encode: (text) => encodeBase32(text),
+    decode: (text) => decodeBase32(text)
+  },
+  {
+    id: 'base58',
+    label: 'Base58',
+    hint: '去掉了 0、O、I、l 等容易看错的字符，用于比特币地址、IPFS 等场景。',
+    placeholder: '输入要编码或解码的文本',
+    encode: (text) => encodeBase58(text),
+    decode: (text) => decodeBase58(text)
+  },
+  {
+    id: 'base85',
+    label: 'Base85',
+    hint: 'RFC 1924（与 Python base64.b85encode 一致），每 4 个字节编码成 5 个字符，比 Base64 更紧凑。',
+    placeholder: '输入要编码或解码的文本',
+    encode: (text) => encodeBase85(text),
+    decode: (text) => decodeBase85(text)
+  },
+  {
+    id: 'morse',
+    label: '摩尔斯电码',
+    hint: '字母用空格分隔，单词用 / 分隔；解码时也接受 | 作为单词分隔。',
+    placeholder: '例如 SOS 或 ... --- ...',
+    encode: (text) => encodeMorse(text),
+    decode: (text) => decodeMorse(text)
+  },
+  {
+    id: 'punycode',
+    label: 'Punycode',
+    hint: 'RFC 3492，把中文等 Unicode 字符串转成 ASCII；域名转码时通常在前面加 xn--。',
+    placeholder: '例如 中文 或 fiq228c',
+    encode: (text) => encodePunycode(text),
+    decode: (text) => decodePunycode(text)
+  },
+  {
+    id: 'caesar',
+    label: '凯撒移位',
+    hint: '只移动英文字母，保留大小写，其他字符不变；移位 13 就是 ROT13，解码反向移回。',
+    placeholder: '输入要移位的文本',
+    encode: (text, shift) => caesarShift(text, shift),
+    decode: (text, shift) => caesarShift(text, -shift)
+  }
+];
+
+function OtherEncodingCard() {
+  const [codec, setCodec] = useState<OtherId>('base32');
+  const [shiftText, setShiftText] = useState('3');
+  const shiftValue = Number.parseInt(shiftText, 10);
+  const shift = Number.isFinite(shiftValue) ? shiftValue : 0;
+  const current = OTHER_CODECS.find((item) => item.id === codec) ?? OTHER_CODECS[0];
+
+  const encode = useCallback(
+    (text: string) => current.encode(text, shift),
+    [current, shift]
+  );
+  const decode = useCallback(
+    (text: string) => current.decode(text, shift),
+    [current, shift]
+  );
+  const pair = useTransform(encode, decode);
+
+  return (
+    <Card id="encodings" title="其他编码">
+      <p className={styles.note}>{current.hint}</p>
+      <div className={styles.seg} role="group" aria-label="编码类型">
+        {OTHER_CODECS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={item.id === codec ? 'btn btn-small is-on' : 'btn btn-small'}
+            aria-pressed={item.id === codec}
+            onClick={() => setCodec(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {codec === 'caesar' && (
+        <div className="form-grid">
+          <label className="field-block">
+            移位位数（0–25）
+            <input
+              value={shiftText}
+              onChange={(event) => setShiftText(event.target.value)}
+              inputMode="numeric"
+              spellCheck={false}
+            />
+            <span className="field-hint">例如 3 表示 A→D；填 13 就是 ROT13。</span>
+          </label>
+        </div>
+      )}
+      <TextPair
+        inputLabel={pair.decodeMode ? '已编码的内容' : '文本'}
+        outputLabel={pair.decodeMode ? '文本' : '已编码的内容'}
+        placeholder={pair.decodeMode ? '粘贴要解码的内容' : current.placeholder}
+        input={pair.input}
+        onInput={pair.setInput}
+        output={pair.output}
+        error={pair.error}
+        decodeMode={pair.decodeMode}
+        onDecodeMode={pair.setDecodeMode}
+        onSwap={() => {
+          pair.setInput(pair.output);
+          pair.setDecodeMode(!pair.decodeMode);
+        }}
+      />
+    </Card>
+  );
+}
+
 export default function Codec() {
   usePageTitle('编码与哈希');
 
@@ -1083,7 +1223,7 @@ export default function Codec() {
     <Layout wide>
       <h1 className="page-title">编码与哈希</h1>
       <p className="lead">
-        Base64、URL 编码、Unicode 转义、哈希、HMAC、JWT 解码、AES-GCM 加解密与进制转换。数据只在浏览器本地处理，不会上传，刷新页面即清空。
+        Base64、URL 编码、Unicode 转义、哈希、HMAC、JWT 解码、AES-GCM 加解密、进制转换，以及 Base32、Base58、Base85、摩尔斯电码、Punycode 与凯撒移位。数据只在浏览器本地处理，不会上传，刷新页面即清空。
       </p>
 
       <div className="toolbar">
@@ -1109,6 +1249,7 @@ export default function Codec() {
       <JwtCard />
       <AesCard />
       <RadixCard />
+      <OtherEncodingCard />
     </Layout>
   );
 }
